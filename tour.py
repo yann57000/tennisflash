@@ -159,12 +159,6 @@ def _get(page):
     return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
 
 
-RIVALRIES = ["Alcaraz–Sinner_rivalry", "Djokovic–Alcaraz_rivalry", "Djokovic–Sinner_rivalry", "Djokovic–Medvedev_rivalry",
-             "Djokovic–Zverev_rivalry", "Medvedev–Zverev_rivalry", "Alcaraz–Zverev_rivalry", "Sinner–Medvedev_rivalry",
-             "Sabalenka–Świątek_rivalry", "Gauff–Świątek_rivalry", "Gauff–Sabalenka_rivalry", "Rybakina–Sabalenka_rivalry",
-             "Pegula–Sabalenka_rivalry", "Świątek–Rybakina_rivalry"]
-
-
 def parse_infobox(raw):
     """infobox Wikipédia -> {"Section|Libellé": "valeur"}"""
     h = _clean(raw)
@@ -184,6 +178,25 @@ def parse_infobox(raw):
     return out
 
 
+def parse_top10(raw):
+    """page « X career statistics » : bilan contre les joueurs passés par le top 10."""
+    h = _clean(raw)
+    m = re.search(r'id="[^"]*(?:[Tt]op_10|[Tt]op-10|[Tt]op_ten)[^"]*"', h)
+    if not m:
+        return []
+    out = []
+    for t in re.findall(r"<table.*?</table>", h[m.end():], re.S)[:1]:
+        for r in re.findall(r"<tr.*?</tr>", t, re.S)[1:]:
+            cells = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", r, re.S)
+            if len(cells) < 2:
+                continue
+            name, code, _ = _player(cells[0])
+            rec = next((re.search(r"(\d+)\s*[–-]\s*(\d+)", _txt(c)) for c in cells[1:3] if re.search(r"^\s*\d+\s*[–-]\s*\d+", _txt(c))), None)
+            if name and rec:
+                out.append({"n": name, "c": code, "w": int(rec.group(1)), "l": int(rec.group(2))})
+    return out
+
+
 def update_players(data_dir, Q, offline, per_run=30):
     path = os.path.join(data_dir, "players.json")
     try:
@@ -193,13 +206,19 @@ def update_players(data_dir, Q, offline, per_run=30):
     if offline:
         return cur
     now = dt.datetime.now(dt.timezone.utc)
-    want = [p["w"] for t in ("ATP", "WTA") for p in (Q.get(f"rk_{t}") or {}).get("list", []) if p.get("w")] + RIVALRIES
+    ws = [p["w"] for t in ("ATP", "WTA") for p in (Q.get(f"rk_{t}") or {}).get("list", []) if p.get("w")]
+    want = ws + [w + "_career_statistics" for w in ws]
+    for k in [k for k in cur if k not in want]:
+        del cur[k]
     stale = sorted((w for w in want if not cur.get(w, {}).get("ts") or now - dt.datetime.fromisoformat(cur[w]["ts"]) > dt.timedelta(hours=20)),
                    key=lambda w: cur.get(w, {}).get("ts", ""))
     for w in stale[:per_run]:
         try:
-            ib = parse_infobox(_get(w))
-            cur[w] = {"ts": now.isoformat(), "ib": ib or cur.get(w, {}).get("ib", {})}
+            raw = _get(w)
+            if w.endswith("_career_statistics"):
+                cur[w] = {"ts": now.isoformat(), "h2h": parse_top10(raw) or cur.get(w, {}).get("h2h", [])}
+            else:
+                cur[w] = {"ts": now.isoformat(), "ib": parse_infobox(raw) or cur.get(w, {}).get("ib", {})}
         except Exception as ex:
             cur[w] = {"ts": now.isoformat(), "ib": cur.get(w, {}).get("ib", {}), "err": str(ex)[:80]}
     with open(path, "w", encoding="utf-8") as f:
@@ -499,7 +518,7 @@ PX = {
            "rate": "Notes de la rédaction TennisFlash, sur 10.", "best_srv": "Les meilleurs serveurs", "best_ret": "Les meilleurs relanceurs",
            "best_note": "Selon les notes de la rédaction.", "h2h_title": "Face-à-face : les grandes rivalités du tennis actuel",
            "h2h_sub": "Le bilan des confrontations entre les meilleurs joueurs et joueuses du moment.", "h2h_all": "Toutes les rivalités →",
-           "lead": "mène", "tie": "égalité", "meet": "{n} matchs", "src": "Sources : Wikipédia (palmarès, face-à-face), avis de la rédaction (style, notes).",
+           "h2h_note": "Son bilan contre les joueurs passés par le top 10 (les plus affrontés).", "lead": "mène", "tie": "égalité", "meet": "{n} matchs", "src": "Sources : Wikipédia (palmarès, face-à-face), avis de la rédaction (style, notes).",
            "title": "{n} : palmarès, style de jeu, points forts | {s}", "desc": "{n} ({c}), n°{r} mondial : palmarès, titres, résultats en Grand Chelem, style de jeu, points forts et faibles, face-à-face et actu.",
            "G": {"W": "Vainqueur", "F": "Finale", "SF": "Demi-finale", "QF": "Quart de finale", "4R": "8e de finale", "3R": "3e tour", "2R": "2e tour", "1R": "1er tour", "RR": "Phase de groupes"},
            "P": {"Right-handed": "Droitier", "Left-handed": "Gaucher", "two-handed backhand": "revers à deux mains", "one-handed backhand": "revers à une main"},
@@ -514,7 +533,7 @@ PX = {
            "rate": "TennisFlash editorial ratings, out of 10.", "best_srv": "The best servers", "best_ret": "The best returners",
            "best_note": "Based on our editorial ratings.", "h2h_title": "Head-to-head: the great rivalries in tennis today",
            "h2h_sub": "The record between the best men and women of the moment.", "h2h_all": "All rivalries →",
-           "lead": "leads", "tie": "level", "meet": "{n} matches", "src": "Sources: Wikipedia (titles, head-to-heads), editorial view (style, ratings).",
+           "h2h_note": "Record against players who have been in the top 10 (most frequent opponents).", "lead": "leads", "tie": "level", "meet": "{n} matches", "src": "Sources: Wikipedia (titles, head-to-heads), editorial view (style, ratings).",
            "title": "{n}: titles, playing style, strengths | {s}", "desc": "{n} ({c}), world No. {r}: titles, Grand Slam results, playing style, strengths and weaknesses, head-to-heads and news.",
            "G": {"W": "Winner", "F": "Final", "SF": "Semi-final", "QF": "Quarter-final", "4R": "Fourth round", "3R": "Third round", "2R": "Second round", "1R": "First round", "RR": "Round robin"},
            "P": {}, "S": {"Tour Finals": "Year-end Finals"}},
@@ -528,7 +547,7 @@ PX = {
            "rate": "Notas de la redacción de TennisFlash, sobre 10.", "best_srv": "Los mejores sacadores", "best_ret": "Los mejores restadores",
            "best_note": "Según las notas de la redacción.", "h2h_title": "Cara a cara: las grandes rivalidades del tenis actual",
            "h2h_sub": "El balance de los enfrentamientos entre los mejores del momento.", "h2h_all": "Todas las rivalidades →",
-           "lead": "gana", "tie": "empate", "meet": "{n} partidos", "src": "Fuentes: Wikipedia (palmarés, cara a cara), opinión de la redacción (estilo, notas).",
+           "h2h_note": "Su balance contra jugadores que han estado en el top 10 (los rivales más frecuentes).", "lead": "gana", "tie": "empate", "meet": "{n} partidos", "src": "Fuentes: Wikipedia (palmarés, cara a cara), opinión de la redacción (estilo, notas).",
            "title": "{n}: palmarés, estilo de juego, puntos fuertes | {s}", "desc": "{n} ({c}), n.º {r} del mundo: palmarés, títulos, resultados en Grand Slam, estilo, puntos fuertes y débiles, cara a cara y noticias.",
            "G": {"W": "Campeón", "F": "Final", "SF": "Semifinal", "QF": "Cuartos", "4R": "Octavos", "3R": "Tercera ronda", "2R": "Segunda ronda", "1R": "Primera ronda", "RR": "Fase de grupos"},
            "P": {"Right-handed": "Diestro", "Left-handed": "Zurdo", "two-handed backhand": "revés a dos manos", "one-handed backhand": "revés a una mano"},
@@ -597,33 +616,26 @@ def _plays(v, L):
     return v
 
 
-def _rivals(PL):
-    out = []
-    for w in RIVALRIES:
-        ib = (PL.get(w) or {}).get("ib") or {}
-        if not ib:
-            continue
-        a, b = [x.replace("_", " ") for x in w.replace("_rivalry", "").split("–")]
-        rec = ""
-        for k, v in ib.items():
-            if re.search(r"head|record|total|overall|meetings", k, re.I) and re.search(r"\d+\s*[–-]\s*\d+", v):
-                rec = v
-                break
-        if rec:
-            out.append({"w": w, "a": a, "b": b, "rec": rec, "ib": ib})
-    return out
+def _pairs(PL, players):
+    """face-à-face entre joueurs du top 20 actuel (même circuit), depuis les pages de statistiques."""
+    by = {p["n"]: p for p in players}
+    seen, out = set(), []
+    for p in players:
+        for h in (PL.get(p.get("w", "") + "_career_statistics") or {}).get("h2h", []):
+            q = by.get(h["n"])
+            if not q or q["t"] != p["t"] or frozenset((p["n"], q["n"])) in seen:
+                continue
+            seen.add(frozenset((p["n"], q["n"])))
+            out.append({"a": p, "b": q, "x": h["w"], "y": h["l"]})
+    return sorted(out, key=lambda r: -(r["x"] + r["y"]))
 
 
 def _rec_line(r, L):
-    m = re.search(r"(\d+)\s*[–-]\s*(\d+)", r["rec"])
-    lead = re.search(r"\(([^)]+)\)", r["rec"])
-    if not m:
-        return _e(r["rec"])
-    x, y = int(m.group(1)), int(m.group(2))
-    who = lead.group(1) if lead else ""
+    x, y = r["x"], r["y"]
     if x == y:
-        return f'<b>{x}–{y}</b> · {L["tie"]}'
-    return f'<b>{max(x, y)}–{min(x, y)}</b>' + (f' · {_e(who)} {L["lead"]}' if who else "")
+        return f'<b>{x}–{y}</b> · {L["tie"]} · {L["meet"].format(n=x + y)}'
+    lead = r["a"]["n"] if x > y else r["b"]["n"]
+    return f'<b>{max(x, y)}–{min(x, y)}</b> · {_e(lead)} {L["lead"]} · {L["meet"].format(n=x + y)}'
 
 
 def player_pages(E, lang, urls, base_out, news, Q):
@@ -645,7 +657,8 @@ def player_pages(E, lang, urls, base_out, news, Q):
     if not players:
         return
     os.makedirs(os.path.join(base_out, "joueurs"), exist_ok=True)
-    rivals = _rivals(PL)
+    pairs = _pairs(PL, players)
+    by_name = {p["n"]: p for p in players}
     surname = lambda n: n.split()[-1]
     card = lambda p, pre_: (f'<a class="card" href="{pre_}{slug(p["n"])}.html"><div class="av"><i>{flag(p["c"]) or "🎾"}</i><b>{_e("".join(w[0] for w in p["n"].split()[:2]).upper())}</b></div>'
                             f'<div><i>{p["t"]} · n°{p["r"]}</i><b>{_e(p["n"])}</b></div></a>')
@@ -688,14 +701,16 @@ def player_pages(E, lang, urls, base_out, news, Q):
             avis = (f'<h2>{L["avis"]}</h2><article class="art"><h3>{L["style"]}</h3><p>{_e(tx["style"])}</p>{rbars(ed.get("s", {}))}<p class="meta">{L["rate"]}</p>'
                     f'<h3>✅ {L["plus"]}</h3><ul class="pm">' + "".join(f"<li>{_e(x)}</li>" for x in tx["plus"]) + "</ul>"
                     f'<h3>⚠️ {L["minus"]}</h3><ul class="pm">' + "".join(f"<li>{_e(x)}</li>" for x in tx["minus"]) + "</ul></article>")
-        my = [r for r in rivals if surname(p["n"]) in (r["a"], r["b"])]
+        hh = sorted((PL.get(p.get("w", "") + "_career_statistics") or {}).get("h2h", []), key=lambda h: -(h["w"] + h["l"]))
+        hh = sorted(hh, key=lambda h: h["n"] not in by_name)[:14]
         h2h = ""
-        if my:
-            def opp(r):
-                o = r["b"] if r["a"] == surname(p["n"]) else r["a"]
-                q = next((x for x in players if surname(x["n"]) == o), None)
-                return f'<a href="{slug(q["n"])}.html">{_e(q["n"])}</a>' if q else _e(o)
-            h2h = f'<h2>{L["h2h"]}</h2>' + "".join(f'<div class="h2h">{_e(p["n"])} – {opp(r)}<br>{_rec_line(r, L)}</div>' for r in my)
+        if hh:
+            def opp(h):
+                nm = _who(h["n"], h["c"])
+                return f'<a href="{slug(h["n"])}.html">{nm}</a>' if h["n"] in by_name else nm
+            h2h = (f'<h2>{L["h2h"]}</h2><p class="meta">{L["h2h_note"]}</p><table class="st">'
+                   + "".join(f'<tr><td>{opp(h)}</td><td class="n"><b style="color:{"#2e7d32" if h["w"] > h["l"] else "#c62828" if h["w"] < h["l"] else "#5b6472"}">{h["w"]}–{h["l"]}</b></td></tr>' for h in hh)
+                   + "</table>")
         sn = surname(p["n"]).lower()
         pn = [n for n in news if re.search(r"\b" + re.escape(sn) + r"\b", n["t"].lower())][:20]
         newsb = f'<h2>{L["news"]}</h2>' + E.news_list(pn, lang, 20) if pn else ""
@@ -727,17 +742,16 @@ def player_pages(E, lang, urls, base_out, news, Q):
     best = (f'<div class="ggrid"><div class="gcard"><h3>🚀 {L["best_srv"]}</h3><table class="st">{top("srv")}</table></div>'
             f'<div class="gcard"><h3>🎯 {L["best_ret"]}</h3><table class="st">{top("ret")}</table></div></div><p class="meta">{L["best_note"]}</p>')
     riv = ""
-    if rivals:
+    if pairs:
         riv = f'<p><a href="face-a-face.html">{L["h2h_all"]}</a></p>'
     body = CSS + PCSS + f'<section class="hero"><h1>{L["idx"]}</h1><p>{L["idx_sub"]}</p></section>{best}{riv}{grids}'
     with open(os.path.join(base_out, "joueurs.html"), "w", encoding="utf-8") as f:
         f.write(E.page(lang, "joueurs.html", f'{L["idx"]} | {name}', L["idx_sub"], body, "joueurs.html"))
     urls.append(site + pre + "joueurs.html")
-    if rivals:
-        def link(sn_):
-            q = next((x for x in players if surname(x["n"]) == sn_), None)
-            return f'<a href="joueurs/{slug(q["n"])}.html">{_e(q["n"])}</a>' if q else _e(sn_)
-        cards = "".join(f'<div class="h2h">{link(r["a"])} – {link(r["b"])}<br>{_rec_line(r, L)}</div>' for r in rivals)
+    if pairs:
+        def link(q):
+            return f'<a href="joueurs/{slug(q["n"])}.html">{_who(q["n"], q["c"])}</a>'
+        cards = "".join(f'<h2>{_badge(t)}</h2>' + "".join(f'<div class="h2h">{link(r["a"])} – {link(r["b"])}<br>{_rec_line(r, L)}</div>' for r in pairs if r["a"]["t"] == t)[:999999] for t in ("ATP", "WTA"))
         body = CSS + PCSS + f'<section class="hero"><h1>{L["h2h_title"]}</h1><p>{L["h2h_sub"]}</p></section>{cards}<p class="meta">{L["src"]}</p>'
         with open(os.path.join(base_out, "face-a-face.html"), "w", encoding="utf-8") as f:
             f.write(E.page(lang, "face-a-face.html", f'{L["h2h_title"]} | {name}', L["h2h_sub"], body, "joueurs.html"))
