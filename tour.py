@@ -154,7 +154,8 @@ def parse_season(raw, year):
 
 
 def _get(page):
-    req = urllib.request.Request(URL.format(page), headers={"User-Agent": UA})
+    import urllib.parse
+    req = urllib.request.Request(URL.format(urllib.parse.quote(page, safe="")), headers={"User-Agent": UA})
     return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
 
 
@@ -213,7 +214,8 @@ def update(data_dir, offline):
     except (OSError, ValueError):
         cur = {}
     now = dt.datetime.now(dt.timezone.utc)
-    fresh = cur.get("ts") and now - dt.datetime.fromisoformat(cur["ts"]) < dt.timedelta(hours=3)
+    fresh = (cur.get("ts") and now - dt.datetime.fromisoformat(cur["ts"]) < dt.timedelta(hours=3)
+             and all(p.get("w") for p in (cur.get("rk_ATP") or {}).get("list", [])))
     if offline or fresh:
         return cur
     out = dict(cur)
