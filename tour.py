@@ -86,8 +86,9 @@ def parse_rankings(raw):
             name, code, _ = _player(cells[1])
             pts = re.sub(r"\D", "", _txt(cells[2]))
             move = _txt(cells[3]) if len(cells) > 3 else ""
+            w = re.search(r'<a rel="mw:WikiLink" href="\./([^"#?]+)"', cells[1])
             if name and pts:
-                out.append({"r": rk, "n": name, "c": code, "p": int(pts), "m": move})
+                out.append({"r": rk, "n": name, "c": code, "p": int(pts), "m": move, "w": html.unescape(w.group(1)) if w else ""})
         return {"date": m.group(1) if m else "", "list": out[:20]}
     return {}
 
@@ -155,6 +156,54 @@ def parse_season(raw, year):
 def _get(page):
     req = urllib.request.Request(URL.format(page), headers={"User-Agent": UA})
     return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+
+
+RIVALRIES = ["Alcaraz–Sinner_rivalry", "Djokovic–Alcaraz_rivalry", "Djokovic–Sinner_rivalry", "Djokovic–Medvedev_rivalry",
+             "Djokovic–Zverev_rivalry", "Medvedev–Zverev_rivalry", "Alcaraz–Zverev_rivalry", "Sinner–Medvedev_rivalry",
+             "Sabalenka–Świątek_rivalry", "Gauff–Świątek_rivalry", "Gauff–Sabalenka_rivalry", "Rybakina–Sabalenka_rivalry",
+             "Pegula–Sabalenka_rivalry", "Świątek–Rybakina_rivalry"]
+
+
+def parse_infobox(raw):
+    """infobox Wikipédia -> {"Section|Libellé": "valeur"}"""
+    h = _clean(raw)
+    m = re.search(r'<table[^>]*class="[^"]*infobox[^"]*".*?</table>', h, re.S)
+    if not m:
+        return {}
+    out, sec = {}, ""
+    for r in re.findall(r"<tr.*?</tr>", m.group(0), re.S):
+        th = re.search(r"<th([^>]*)>(.*?)</th>", r, re.S)
+        td = re.search(r"<td([^>]*)>(.*?)</td>", r, re.S)
+        if th and not td:
+            sec = _txt(th.group(2))
+        elif th and td:
+            val = re.sub(r"<br[^>]*>|</li>", " ; ", td.group(2))
+            v = re.sub(r"\s*;\s*(;\s*)*", " ; ", _txt(val)).strip(" ;")
+            out[f"{sec}|{_txt(th.group(2))}"] = v[:300]
+    return out
+
+
+def update_players(data_dir, Q, offline, per_run=30):
+    path = os.path.join(data_dir, "players.json")
+    try:
+        cur = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        cur = {}
+    if offline:
+        return cur
+    now = dt.datetime.now(dt.timezone.utc)
+    want = [p["w"] for t in ("ATP", "WTA") for p in (Q.get(f"rk_{t}") or {}).get("list", []) if p.get("w")] + RIVALRIES
+    stale = sorted((w for w in want if not cur.get(w, {}).get("ts") or now - dt.datetime.fromisoformat(cur[w]["ts"]) > dt.timedelta(hours=20)),
+                   key=lambda w: cur.get(w, {}).get("ts", ""))
+    for w in stale[:per_run]:
+        try:
+            ib = parse_infobox(_get(w))
+            cur[w] = {"ts": now.isoformat(), "ib": ib or cur.get(w, {}).get("ib", {})}
+        except Exception as ex:
+            cur[w] = {"ts": now.isoformat(), "ib": cur.get(w, {}).get("ib", {}), "err": str(ex)[:80]}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(cur, f, ensure_ascii=False, separators=(",", ":"))
+    return cur
 
 
 def update(data_dir, offline):
@@ -314,7 +363,7 @@ def _evcard(ev, L, today):
 
 def _mini(Q, t, L, n=5):
     rk = Q.get(f"rk_{t}") or {}
-    rows = "".join(f'<tr><td>{p["r"]}</td><td>{_who(p["n"], p["c"])}</td><td class="n">{p["p"]:,}</td></tr>'.replace(",", " ") for p in rk.get("list", [])[:n])
+    rows = "".join(f'<tr><td>{p["r"]}</td><td><a href="joueurs/{slug(p["n"])}.html">{_who(p["n"], p["c"])}</a></td><td class="n">{p["p"]:,}</td></tr>'.replace(",", " ") for p in rk.get("list", [])[:n])
     if not rows:
         return ""
     return (f'<div class="gcard"><h3>{_badge(t)} {_e(L["rk"].format(t=t))}</h3><table class="st">{rows}</table>'
@@ -360,10 +409,11 @@ def _kkey(k):
     return "gs" if k == "Grand Slam" else "1000" if "1000" in k else "500" if "500" in k else "250" if "250" in k else "x"
 
 
-def pages(E, lang, urls, base_out):
+def pages(E, lang, urls, base_out, news=()):
     Q = update(E.DATA, E.OFFLINE)
     if not Q:
         return
+    player_pages(E, lang, urls, base_out, news, Q)
     L = TX.get(lang, TX["en"])
     today = E.NOW.date()
     site, pre, name = E.CFG["site"], E.lang_prefix(lang), E.CFG["name"]
@@ -380,7 +430,7 @@ def pages(E, lang, urls, base_out):
         if not rk.get("list"):
             continue
         top = rk["list"][0]["p"]
-        rows = "".join(f'<tr><td>{p["r"]}</td><td>{_who(p["n"], p["c"])}</td><td class="n">{p["p"]:,}</td><td class="n"><small>{"" if i == 0 else "−" + format(top - p["p"], ",")}</small></td></tr>'.replace(",", " ")
+        rows = "".join(f'<tr><td>{p["r"]}</td><td><a href="joueurs/{slug(p["n"])}.html">{_who(p["n"], p["c"])}</a></td><td class="n">{p["p"]:,}</td><td class="n"><small>{"" if i == 0 else "−" + format(top - p["p"], ",")}</small></td></tr>'.replace(",", " ")
                        for i, p in enumerate(rk["list"]))
         o = "WTA" if t == "ATP" else "ATP"
         y = rk["date"][-4:] if rk.get("date") else today.year
@@ -431,6 +481,239 @@ def pages(E, lang, urls, base_out):
                 + (f'<h2>{L["slams"]}</h2><table class="st">{sl}</table>' if sl else "")
                 + f'<h2>{L["all"]}</h2>' + _filters(L, cats) + table(won, by_month=False).join(['<div class="mo"><table class="st cal">', "</table></div>"]) + src)
         write("resultats.html", f'{L["res_title"].format(y=y)} | {name}', L["res_desc"].format(y=y), body, "calendrier.html")
+
+
+
+# ---------------------------------------------------------------- fiches joueurs
+
+PX = {
+    "fr": {"idx": "Les joueurs et joueuses du top 20", "idx_sub": "Palmarès, style de jeu, points forts et points faibles, face-à-face et actu des meilleurs joueurs du monde.",
+           "id": "Carte d'identité", "born": "Âge", "height": "Taille", "plays": "Joue", "coach": "Entraîneur", "pro": "Pro depuis", "money": "Gains en carrière",
+           "pal": "Palmarès", "titles": "Titres en simple", "best": "Meilleur classement", "record": "Victoires-défaites", "gs": "En Grand Chelem", "season": "Sa saison {y}",
+           "won": "Titres", "lost": "Finales perdues", "none": "Pas encore de titre cette saison.", "avis": "Notre avis", "style": "Son style",
+           "plus": "Points forts", "minus": "Points faibles", "h2h": "Face-à-face", "news": "Son actu", "others": "Les autres joueurs du top 20",
+           "rank": "N°{r} mondial · {p} points", "age": "{a} ans", "all": "← Tous les joueurs", "legend": "Voir aussi sa fiche légende →",
+           "R": {"srv": "Service", "ret": "Retour", "fh": "Coup droit", "bh": "Revers", "mv": "Déplacement", "mt": "Mental"},
+           "rate": "Notes de la rédaction TennisFlash, sur 10.", "best_srv": "Les meilleurs serveurs", "best_ret": "Les meilleurs relanceurs",
+           "best_note": "Selon les notes de la rédaction.", "h2h_title": "Face-à-face : les grandes rivalités du tennis actuel",
+           "h2h_sub": "Le bilan des confrontations entre les meilleurs joueurs et joueuses du moment.", "h2h_all": "Toutes les rivalités →",
+           "lead": "mène", "tie": "égalité", "meet": "{n} matchs", "src": "Sources : Wikipédia (palmarès, face-à-face), avis de la rédaction (style, notes).",
+           "title": "{n} : palmarès, style de jeu, points forts | {s}", "desc": "{n} ({c}), n°{r} mondial : palmarès, titres, résultats en Grand Chelem, style de jeu, points forts et faibles, face-à-face et actu.",
+           "G": {"W": "Vainqueur", "F": "Finale", "SF": "Demi-finale", "QF": "Quart de finale", "4R": "8e de finale", "3R": "3e tour", "2R": "2e tour", "1R": "1er tour", "RR": "Phase de groupes"},
+           "P": {"Right-handed": "Droitier", "Left-handed": "Gaucher", "two-handed backhand": "revers à deux mains", "one-handed backhand": "revers à une main"},
+           "S": {"Australian Open": "Open d'Australie", "French Open": "Roland-Garros", "Wimbledon": "Wimbledon", "US Open": "US Open", "Tour Finals": "Masters de fin d'année", "WTA Finals": "WTA Finals", "Olympic Games": "Jeux olympiques"}},
+    "en": {"idx": "The top 20 men and women", "idx_sub": "Titles, playing style, strengths and weaknesses, head-to-heads and news of the best players in the world.",
+           "id": "Profile", "born": "Age", "height": "Height", "plays": "Plays", "coach": "Coach", "pro": "Turned pro", "money": "Career prize money",
+           "pal": "Titles and records", "titles": "Singles titles", "best": "Highest ranking", "record": "Win-loss", "gs": "At the Grand Slams", "season": "{y} season",
+           "won": "Titles", "lost": "Finals lost", "none": "No title yet this season.", "avis": "Our view", "style": "Playing style",
+           "plus": "Strengths", "minus": "Weaknesses", "h2h": "Head-to-head", "news": "Latest news", "others": "The rest of the top 20",
+           "rank": "World No. {r} · {p} points", "age": "{a}", "all": "← All players", "legend": "See also the legend profile →",
+           "R": {"srv": "Serve", "ret": "Return", "fh": "Forehand", "bh": "Backhand", "mv": "Movement", "mt": "Mental"},
+           "rate": "TennisFlash editorial ratings, out of 10.", "best_srv": "The best servers", "best_ret": "The best returners",
+           "best_note": "Based on our editorial ratings.", "h2h_title": "Head-to-head: the great rivalries in tennis today",
+           "h2h_sub": "The record between the best men and women of the moment.", "h2h_all": "All rivalries →",
+           "lead": "leads", "tie": "level", "meet": "{n} matches", "src": "Sources: Wikipedia (titles, head-to-heads), editorial view (style, ratings).",
+           "title": "{n}: titles, playing style, strengths | {s}", "desc": "{n} ({c}), world No. {r}: titles, Grand Slam results, playing style, strengths and weaknesses, head-to-heads and news.",
+           "G": {"W": "Winner", "F": "Final", "SF": "Semi-final", "QF": "Quarter-final", "4R": "Fourth round", "3R": "Third round", "2R": "Second round", "1R": "First round", "RR": "Round robin"},
+           "P": {}, "S": {"Tour Finals": "Year-end Finals"}},
+    "es": {"idx": "Los jugadores y jugadoras del top 20", "idx_sub": "Palmarés, estilo de juego, puntos fuertes y débiles, cara a cara y noticias de los mejores del mundo.",
+           "id": "Ficha", "born": "Edad", "height": "Altura", "plays": "Juega", "coach": "Entrenador", "pro": "Profesional desde", "money": "Premios en su carrera",
+           "pal": "Palmarés", "titles": "Títulos individuales", "best": "Mejor ranking", "record": "Victorias-derrotas", "gs": "En Grand Slam", "season": "Su temporada {y}",
+           "won": "Títulos", "lost": "Finales perdidas", "none": "Aún sin título esta temporada.", "avis": "Nuestra opinión", "style": "Su estilo",
+           "plus": "Puntos fuertes", "minus": "Puntos débiles", "h2h": "Cara a cara", "news": "Sus noticias", "others": "El resto del top 20",
+           "rank": "N.º {r} del mundo · {p} puntos", "age": "{a} años", "all": "← Todos los jugadores", "legend": "Ver también su ficha de leyenda →",
+           "R": {"srv": "Saque", "ret": "Resto", "fh": "Derecha", "bh": "Revés", "mv": "Desplazamiento", "mt": "Mental"},
+           "rate": "Notas de la redacción de TennisFlash, sobre 10.", "best_srv": "Los mejores sacadores", "best_ret": "Los mejores restadores",
+           "best_note": "Según las notas de la redacción.", "h2h_title": "Cara a cara: las grandes rivalidades del tenis actual",
+           "h2h_sub": "El balance de los enfrentamientos entre los mejores del momento.", "h2h_all": "Todas las rivalidades →",
+           "lead": "gana", "tie": "empate", "meet": "{n} partidos", "src": "Fuentes: Wikipedia (palmarés, cara a cara), opinión de la redacción (estilo, notas).",
+           "title": "{n}: palmarés, estilo de juego, puntos fuertes | {s}", "desc": "{n} ({c}), n.º {r} del mundo: palmarés, títulos, resultados en Grand Slam, estilo, puntos fuertes y débiles, cara a cara y noticias.",
+           "G": {"W": "Campeón", "F": "Final", "SF": "Semifinal", "QF": "Cuartos", "4R": "Octavos", "3R": "Tercera ronda", "2R": "Segunda ronda", "1R": "Primera ronda", "RR": "Fase de grupos"},
+           "P": {"Right-handed": "Diestro", "Left-handed": "Zurdo", "two-handed backhand": "revés a dos manos", "one-handed backhand": "revés a una mano"},
+           "S": {"Australian Open": "Abierto de Australia", "French Open": "Roland Garros", "Tour Finals": "Finales de fin de año", "Olympic Games": "Juegos Olímpicos"}},
+}
+
+PCSS = ("<style>.rt{display:grid;grid-template-columns:110px 1fr 28px;gap:6px 10px;align-items:center;font-size:14px;margin:8px 0}"
+        ".rt i{display:block;height:9px;border-radius:9px;background:#e6ebe4}.rt i b{display:block;height:9px;border-radius:9px;background:linear-gradient(90deg,#2e7d4f,#b5d334)}"
+        ".pm li{margin:3px 0}.h2h{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px #0000000d;margin:8px 0}.h2h b{font:800 22px 'Inter Tight',Inter,sans-serif}"
+        ".rank1{font-weight:700}</style>")
+
+_PL = {}
+
+
+def slug(n):
+    import unicodedata
+    a = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", a.lower()).strip("-")
+
+
+def _ib(ib, label, sec=""):
+    for k, v in ib.items():
+        s_, l_ = k.split("|", 1)
+        if l_.lower() == label.lower() and (not sec or sec.lower() in s_.lower()):
+            return v
+    return ""
+
+
+def _gs(v, L):
+    m = re.match(r"^(W|F|SF|QF|4R|3R|2R|1R|RR)\b\s*(.*)$", v or "")
+    if not m:
+        return v
+    return L["G"].get(m.group(1), m.group(1)) + (" " + m.group(2).replace(" ; ", ", ") if m.group(2) else "")
+
+
+def _plays(v, L):
+    v = re.sub(r"\s*\(.*?\)\s*$", lambda m: m.group(0), v.split(" ; ")[0])
+    for a, b in L["P"].items():
+        v = v.replace(a, b)
+    return v
+
+
+def _rivals(PL):
+    out = []
+    for w in RIVALRIES:
+        ib = (PL.get(w) or {}).get("ib") or {}
+        if not ib:
+            continue
+        a, b = [x.replace("_", " ") for x in w.replace("_rivalry", "").split("–")]
+        rec = ""
+        for k, v in ib.items():
+            if re.search(r"head|record|total|overall|meetings", k, re.I) and re.search(r"\d+\s*[–-]\s*\d+", v):
+                rec = v
+                break
+        if rec:
+            out.append({"w": w, "a": a, "b": b, "rec": rec, "ib": ib})
+    return out
+
+
+def _rec_line(r, L):
+    m = re.search(r"(\d+)\s*[–-]\s*(\d+)", r["rec"])
+    lead = re.search(r"\(([^)]+)\)", r["rec"])
+    if not m:
+        return _e(r["rec"])
+    x, y = int(m.group(1)), int(m.group(2))
+    who = lead.group(1) if lead else ""
+    if x == y:
+        return f'<b>{x}–{y}</b> · {L["tie"]}'
+    return f'<b>{max(x, y)}–{min(x, y)}</b>' + (f' · {_e(who)} {L["lead"]}' if who else "")
+
+
+def player_pages(E, lang, urls, base_out, news, Q):
+    if "pl" not in _PL:
+        _PL["pl"] = update_players(E.DATA, Q, E.OFFLINE)
+    PL = _PL["pl"]
+    L, T = PX.get(lang, PX["en"]), TX.get(lang, TX["en"])
+    try:
+        ED = json.load(open(os.path.join(E.ROOT, "players.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        ED = {}
+    try:
+        LEG = {p["name"]: p["slug"] for p in json.load(open(os.path.join(E.ROOT, "people.json"), encoding="utf-8")).get("legends", [])}
+    except (OSError, ValueError):
+        LEG = {}
+    site, pre, name = E.CFG["site"], E.lang_prefix(lang), E.CFG["name"]
+    today = E.NOW.date()
+    players = [dict(p, t=t) for t in ("ATP", "WTA") for p in (Q.get(f"rk_{t}") or {}).get("list", [])]
+    if not players:
+        return
+    os.makedirs(os.path.join(base_out, "joueurs"), exist_ok=True)
+    rivals = _rivals(PL)
+    surname = lambda n: n.split()[-1]
+    card = lambda p, pre_: (f'<a class="card" href="{pre_}{slug(p["n"])}.html"><div class="av"><i>{flag(p["c"]) or "🎾"}</i><b>{_e("".join(w[0] for w in p["n"].split()[:2]).upper())}</b></div>'
+                            f'<div><i>{p["t"]} · n°{p["r"]}</i><b>{_e(p["n"])}</b></div></a>')
+    evs = _events(Q, (today.year - 1, today.year))
+    season = today.year if any(x.get("w") and x["d"][:4] == str(today.year) for x in evs) else today.year - 1
+
+    def rbars(r):
+        return '<div class="rt">' + "".join(f'<span>{L["R"][k]}</span><i><b style="width:{r[k] * 10}%"></b></i><strong>{r[k]}</strong>' for k in ("srv", "ret", "fh", "bh", "mv", "mt") if k in r) + "</div>"
+
+    for p in players:
+        ib = (PL.get(p.get("w")) or {}).get("ib") or {}
+        ed = ED.get(p["n"]) or {}
+        tx = ed.get(lang) or ed.get("en") or {}
+        country = _ib(ib, "Country (sports)") or ""
+        born = _ib(ib, "Born")
+        age = re.search(r"age\s*(\d+)", born)
+        place = born.split(")")[-1].strip(" ;,") if ")" in born else ""
+        height = re.search(r"(\d[.,]\d{2})\s*m", _ib(ib, "Height"))
+        rows = [(L["born"], (L["age"].format(a=age.group(1)) if age else "") + (f" · {place}" if place else "")),
+                (L["height"], height.group(1).replace(".", ",") + " m" if height and lang != "en" else (height.group(1) + " m" if height else "")),
+                (L["plays"], _plays(_ib(ib, "Plays"), L)), (L["coach"], _ib(ib, "Coach").replace(" ; ", ", ")),
+                (L["pro"], _ib(ib, "Turned pro")), (L["money"], _ib(ib, "Prize money").split(" ; ")[0])]
+        idt = "".join(f"<tr><th>{k}</th><td>{_e(v)}</td></tr>" for k, v in rows if v)
+        pal_rows = [(L["titles"], _ib(ib, "Career titles", "singles") or _ib(ib, "Career titles")),
+                    (L["best"], _ib(ib, "Highest ranking", "singles") or _ib(ib, "Highest ranking")),
+                    (L["record"], _ib(ib, "Career record", "singles") or _ib(ib, "Career record"))]
+        pal = "".join(f"<tr><th>{k}</th><td>{_e(v.split(' ; ')[0])}</td></tr>" for k, v in pal_rows if v)
+        gs = ""
+        for t_ in ("Australian Open", "French Open", "Wimbledon", "US Open", "Tour Finals", "WTA Finals", "Olympic Games"):
+            v = _ib(ib, t_, "singles") or ("" if t_ in ("Tour Finals", "WTA Finals", "Olympic Games") else _ib(ib, t_))
+            if v:
+                gs += f'<tr><th>{_e(L["S"].get(t_, t_))}</th><td{" class=rank1" if v.startswith("W") else ""}>{"🏆 " if v.startswith("W") else ""}{_e(_gs(v, L))}</td></tr>'
+        won = [x for x in evs if x.get("w") == p["n"] and x["d"][:4] == str(season)]
+        lost = [x for x in evs if x.get("f") == p["n"] and x["d"][:4] == str(season)]
+        seas = (f'<h2>{L["season"].format(y=season)}</h2>'
+                + (f'<p><b>{L["won"]} ({len(won)})</b> : ' + ", ".join(f'🏆 {_e(_name(x["n"], T))}' for x in won) + "</p>" if won else f'<p class="meta">{L["none"]}</p>')
+                + (f'<p><b>{L["lost"]} ({len(lost)})</b> : ' + ", ".join(_e(_name(x["n"], T)) for x in lost) + "</p>" if lost else ""))
+        avis = ""
+        if tx:
+            avis = (f'<h2>{L["avis"]}</h2><article class="art"><h3>{L["style"]}</h3><p>{_e(tx["style"])}</p>{rbars(ed.get("s", {}))}<p class="meta">{L["rate"]}</p>'
+                    f'<h3>✅ {L["plus"]}</h3><ul class="pm">' + "".join(f"<li>{_e(x)}</li>" for x in tx["plus"]) + "</ul>"
+                    f'<h3>⚠️ {L["minus"]}</h3><ul class="pm">' + "".join(f"<li>{_e(x)}</li>" for x in tx["minus"]) + "</ul></article>")
+        my = [r for r in rivals if surname(p["n"]) in (r["a"], r["b"])]
+        h2h = ""
+        if my:
+            def opp(r):
+                o = r["b"] if r["a"] == surname(p["n"]) else r["a"]
+                q = next((x for x in players if surname(x["n"]) == o), None)
+                return f'<a href="{slug(q["n"])}.html">{_e(q["n"])}</a>' if q else _e(o)
+            h2h = f'<h2>{L["h2h"]}</h2>' + "".join(f'<div class="h2h">{_e(p["n"])} – {opp(r)}<br>{_rec_line(r, L)}</div>' for r in my)
+        sn = surname(p["n"]).lower()
+        pn = [n for n in news if re.search(r"\b" + re.escape(sn) + r"\b", n["t"].lower())][:20]
+        newsb = f'<h2>{L["news"]}</h2>' + E.news_list(pn, lang, 20) if pn else ""
+        others = "".join(card(q, "") for q in players if q["t"] == p["t"] and q is not p)
+        leg = f'<p><a href="../legends/{LEG[p["n"]]}.html">{L["legend"]}</a></p>' if p["n"] in LEG else ""
+        hero_av = f'<div class="av"><i>{flag(p["c"]) or "🎾"}</i><b>{_e("".join(w[0] for w in p["n"].split()[:2]).upper())}</b></div>'
+        body = (CSS + PCSS + f'<section class="hero"><div class="ph">{hero_av}<div><h1>{_e(p["n"])}</h1><p>{flag(p["c"])} {_e(country)} · {_badge(p["t"])} '
+                f'{L["rank"].format(r=p["r"], p=format(p["p"], ",").replace(",", " "))}</p></div></div></section>'
+                + (f'<h2>{L["id"]}</h2><table class="st">{idt}</table>' if idt else "")
+                + (f'<h2>{L["pal"]}</h2><table class="st">{pal}</table>' if pal else "")
+                + (f'<h3>{L["gs"]}</h3><table class="st">{gs}</table>' if gs else "")
+                + seas + avis + h2h + leg + newsb
+                + f'<h2>{L["others"]}</h2><div class="grid">{others}</div><p><a href="../joueurs.html">{L["all"]}</a></p><p class="meta">{L["src"]}</p>')
+        rel = f'joueurs/{slug(p["n"])}.html'
+        title = L["title"].format(n=p["n"], s=name)
+        desc = L["desc"].format(n=p["n"], c=country or p["c"], r=p["r"])
+        ld = [{"@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": p["n"], "jobTitle": "Tennis player",
+               **({"nationality": {"@type": "Country", "name": country}} if country else {}),
+               **({"sameAs": [WIKI.format(p["w"])]} if p.get("w") else {})}}]
+        with open(os.path.join(base_out, rel), "w", encoding="utf-8") as f:
+            f.write(E.page(lang, rel, title, desc, body, "joueurs.html", ld=ld))
+        urls.append(site + pre + rel)
+
+    # index + meilleurs serveurs / relanceurs
+    def top(k):
+        lst = sorted(((ED[p["n"]]["s"].get(k, 0), p) for p in players if p["n"] in ED), key=lambda x: -x[0])[:6]
+        return "".join(f'<tr><td>{_badge(p["t"])} <a href="joueurs/{slug(p["n"])}.html">{_who(p["n"], p["c"])}</a></td><td class="n">{v}/10</td></tr>' for v, p in lst)
+    grids = "".join(f'<h2>{_badge(t)} {T["rk"].format(t=t)}</h2><div class="grid">' + "".join(card(p, "joueurs/") for p in players if p["t"] == t) + "</div>" for t in ("ATP", "WTA"))
+    best = (f'<div class="ggrid"><div class="gcard"><h3>🚀 {L["best_srv"]}</h3><table class="st">{top("srv")}</table></div>'
+            f'<div class="gcard"><h3>🎯 {L["best_ret"]}</h3><table class="st">{top("ret")}</table></div></div><p class="meta">{L["best_note"]}</p>')
+    riv = ""
+    if rivals:
+        riv = f'<p><a href="face-a-face.html">{L["h2h_all"]}</a></p>'
+    body = CSS + PCSS + f'<section class="hero"><h1>{L["idx"]}</h1><p>{L["idx_sub"]}</p></section>{best}{riv}{grids}'
+    with open(os.path.join(base_out, "joueurs.html"), "w", encoding="utf-8") as f:
+        f.write(E.page(lang, "joueurs.html", f'{L["idx"]} | {name}', L["idx_sub"], body, "joueurs.html"))
+    urls.append(site + pre + "joueurs.html")
+    if rivals:
+        def link(sn_):
+            q = next((x for x in players if surname(x["n"]) == sn_), None)
+            return f'<a href="joueurs/{slug(q["n"])}.html">{_e(q["n"])}</a>' if q else _e(sn_)
+        cards = "".join(f'<div class="h2h">{link(r["a"])} – {link(r["b"])}<br>{_rec_line(r, L)}</div>' for r in rivals)
+        body = CSS + PCSS + f'<section class="hero"><h1>{L["h2h_title"]}</h1><p>{L["h2h_sub"]}</p></section>{cards}<p class="meta">{L["src"]}</p>'
+        with open(os.path.join(base_out, "face-a-face.html"), "w", encoding="utf-8") as f:
+            f.write(E.page(lang, "face-a-face.html", f'{L["h2h_title"]} | {name}', L["h2h_sub"], body, "joueurs.html"))
+        urls.append(site + pre + "face-a-face.html")
 
 
 if __name__ == "__main__":     # test hors ligne sur data/raw

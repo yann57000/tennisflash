@@ -201,6 +201,10 @@
     "label": "Classements"
    },
    {
+    "href": "joueurs.html",
+    "label": "Joueurs"
+   },
+   {
     "href": "legends.html",
     "label": "Légendes"
    },
@@ -235,6 +239,10 @@
     "label": "Rankings"
    },
    {
+    "href": "joueurs.html",
+    "label": "Players"
+   },
+   {
     "href": "legends.html",
     "label": "Legends"
    },
@@ -267,6 +275,10 @@
    {
     "href": "classement-atp.html",
     "label": "Rankings"
+   },
+   {
+    "href": "joueurs.html",
+    "label": "Jugadores"
    },
    {
     "href": "legends.html",
