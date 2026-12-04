@@ -69,6 +69,9 @@ def parse_feed(raw):
         except (TypeError, ValueError):
             d = None
         if title and link and d:
+            for sep in (" - ", " – "):
+                if src and title.endswith(sep + src):
+                    title = title[: -len(sep + src)]
             m = re.match(r"(.*\S)\s+[-–]\s+([^-–]{2,60})$", title)
             if m:
                 title, src = m.group(1), src or m.group(2).strip()
