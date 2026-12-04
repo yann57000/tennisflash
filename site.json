@@ -193,8 +193,24 @@
     "label": "Actu"
    },
    {
+    "href": "legends.html",
+    "label": "Légendes"
+   },
+   {
     "href": "grand-slams.html",
     "label": "Grands Chelems"
+   },
+   {
+    "href": "polemiques.html",
+    "label": "Polémiques"
+   },
+   {
+    "href": "raquettes-cassees.html",
+    "label": "Raquettes cassées"
+   },
+   {
+    "href": "best-points.html",
+    "label": "Hotshots"
    }
   ],
   "en": [
@@ -203,8 +219,24 @@
     "label": "News"
    },
    {
+    "href": "legends.html",
+    "label": "Legends"
+   },
+   {
     "href": "grand-slams.html",
     "label": "Grand Slams"
+   },
+   {
+    "href": "polemiques.html",
+    "label": "Controversies"
+   },
+   {
+    "href": "raquettes-cassees.html",
+    "label": "Smashed rackets"
+   },
+   {
+    "href": "best-points.html",
+    "label": "Hotshots"
    }
   ],
   "es": [
@@ -213,8 +245,24 @@
     "label": "Noticias"
    },
    {
+    "href": "legends.html",
+    "label": "Leyendas"
+   },
+   {
     "href": "grand-slams.html",
     "label": "Grand Slams"
+   },
+   {
+    "href": "polemiques.html",
+    "label": "Polémicas"
+   },
+   {
+    "href": "raquettes-cassees.html",
+    "label": "Raquetas rotas"
+   },
+   {
+    "href": "best-points.html",
+    "label": "Hotshots"
    }
   ]
  },
@@ -246,5 +294,48 @@
  "logo_txt": [
   "Tennis",
   "Flash"
- ]
+ ],
+ "people_text": {
+  "fr": {
+   "legends": "Les légendes du tennis",
+   "legends_sub": "Les joueurs et joueuses qui ont marqué l'histoire, décennie par décennie : pourquoi ils sont entrés dans la légende, leur palmarès.",
+   "leg_title": "{n} : légende du tennis · {c}",
+   "why": "Pourquoi c'est une légende",
+   "pal": "Palmarès et records",
+   "alllegends": "← Toutes les légendes",
+   "same": "Autres légendes"
+  },
+  "en": {
+   "legends": "Tennis legends",
+   "legends_sub": "The players who made history, decade by decade: why they became legends and what they won.",
+   "leg_title": "{n}: tennis legend · {c}",
+   "why": "Why a legend",
+   "pal": "Titles and records",
+   "alllegends": "← All legends",
+   "same": "More legends"
+  },
+  "es": {
+   "legends": "Leyendas del tenis",
+   "legends_sub": "Los jugadores y jugadoras que hicieron historia, década a década: por qué son leyenda y su palmarés.",
+   "leg_title": "{n}: leyenda del tenis · {c}",
+   "why": "Por qué es una leyenda",
+   "pal": "Palmarés y récords",
+   "alllegends": "← Todas las leyendas",
+   "same": "Más leyendas",
+   "news": "Noticias",
+   "others": "Otras estrellas"
+  }
+ },
+ "group_icon": "🎾",
+ "ui": {
+  "fr": {
+   "q": "Chercher un joueur, une légende, une info…"
+  },
+  "en": {
+   "q": "Search a player, a legend, a story…"
+  },
+  "es": {
+   "q": "Buscar un jugador, una leyenda, una noticia…"
+  }
+ }
 }

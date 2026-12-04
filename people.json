@@ -1,0 +1,896 @@
+{
+ "stars": [],
+ "legends": [
+  {
+   "slug": "bjorn-borg",
+   "name": "Björn Borg",
+   "flag": "🇸🇪",
+   "country": {
+    "fr": "Années 80",
+    "en": "The 1980s",
+    "es": "Años 80"
+   },
+   "era": "1973–1983",
+   "why": {
+    "fr": "Le premier tennisman rock star. Calme absolu sur le court, Borg a gagné 6 fois Roland-Garros et 5 fois de suite Wimbledon, passant de la terre battue au gazon comme personne. Il a pris sa retraite à seulement 26 ans, au sommet, ce qui a renforcé sa légende.",
+    "en": "Tennis's first rock star. Ice-cool on court, Borg won Roland-Garros six times and Wimbledon five times in a row, switching from clay to grass like no one else. He retired at just 26, at the top, which only grew the legend.",
+    "es": "La primera estrella rock del tenis. Imperturbable en la pista, Borg ganó Roland Garros seis veces y Wimbledon cinco veces seguidas, pasando de la tierra a la hierba como nadie. Se retiró con solo 26 años, en la cima, lo que agrandó su leyenda."
+   },
+   "palmares": {
+    "fr": [
+     "11 titres du Grand Chelem",
+     "6 Roland-Garros, 5 Wimbledon d'affilée"
+    ],
+    "en": [
+     "11 Grand Slam titles",
+     "6 Roland-Garros, 5 straight Wimbledons"
+    ],
+    "es": [
+     "11 títulos de Grand Slam",
+     "6 Roland Garros, 5 Wimbledon seguidos"
+    ]
+   }
+  },
+  {
+   "slug": "john-mcenroe",
+   "name": "John McEnroe",
+   "flag": "🇺🇸",
+   "country": {
+    "fr": "Années 80",
+    "en": "The 1980s",
+    "es": "Años 80"
+   },
+   "era": "1978–1992",
+   "why": {
+    "fr": "Génie du toucher et du service-volée, McEnroe était aussi célèbre pour ses colères contre les arbitres. Sa rivalité avec Borg, et leur finale de Wimbledon 1980 avec un tie-break de 34 points, reste l'un des sommets de l'histoire.",
+    "en": "A genius of touch and serve-and-volley, McEnroe was just as famous for his rants at umpires. His rivalry with Borg, including their 1980 Wimbledon final with a 34-point tiebreak, remains one of the sport's high points.",
+    "es": "Genio del toque y del saque-red, McEnroe era igual de famoso por sus broncas con los árbitros. Su rivalidad con Borg, con la final de Wimbledon 1980 y su tie-break de 34 puntos, sigue siendo uno de los grandes momentos del tenis."
+   },
+   "palmares": {
+    "fr": [
+     "7 titres du Grand Chelem",
+     "3 Wimbledon, 4 US Open"
+    ],
+    "en": [
+     "7 Grand Slam titles",
+     "3 Wimbledons, 4 US Opens"
+    ],
+    "es": [
+     "7 títulos de Grand Slam",
+     "3 Wimbledon, 4 US Open"
+    ]
+   }
+  },
+  {
+   "slug": "ivan-lendl",
+   "name": "Ivan Lendl",
+   "flag": "🇨🇿",
+   "country": {
+    "fr": "Années 80",
+    "en": "The 1980s",
+    "es": "Años 80"
+   },
+   "era": "1978–1994",
+   "why": {
+    "fr": "L'homme qui a inventé le tennis de fond de court moderne : coup droit surpuissant, préparation physique d'avant-garde. Numéro 1 mondial pendant 270 semaines, il a ensuite entraîné Andy Murray vers ses titres du Grand Chelem.",
+    "en": "The man who invented the modern baseline game: a huge forehand and ground-breaking fitness work. World No. 1 for 270 weeks, he later coached Andy Murray to his Grand Slam titles.",
+    "es": "El hombre que inventó el tenis moderno de fondo: derecha demoledora y una preparación física pionera. Número 1 durante 270 semanas, después entrenó a Andy Murray hacia sus Grand Slam."
+   },
+   "palmares": {
+    "fr": [
+     "8 titres du Grand Chelem",
+     "270 semaines numéro 1"
+    ],
+    "en": [
+     "8 Grand Slam titles",
+     "270 weeks at No. 1"
+    ],
+    "es": [
+     "8 títulos de Grand Slam",
+     "270 semanas como número 1"
+    ]
+   }
+  },
+  {
+   "slug": "mats-wilander",
+   "name": "Mats Wilander",
+   "flag": "🇸🇪",
+   "country": {
+    "fr": "Années 80",
+    "en": "The 1980s",
+    "es": "Años 80"
+   },
+   "era": "1981–1996",
+   "why": {
+    "fr": "Champion de Roland-Garros à 17 ans en 1982, Wilander a réalisé en 1988 une saison exceptionnelle avec trois titres du Grand Chelem. Intelligent et régulier, il gagnait sur toutes les surfaces.",
+    "en": "Roland-Garros champion at 17 in 1982, Wilander had an outstanding 1988 season with three Grand Slam titles. Smart and consistent, he won on every surface.",
+    "es": "Campeón de Roland Garros con 17 años en 1982, Wilander firmó en 1988 una temporada excepcional con tres Grand Slam. Inteligente y regular, ganaba en todas las superficies."
+   },
+   "palmares": {
+    "fr": [
+     "7 titres du Grand Chelem",
+     "3 Grands Chelems en 1988"
+    ],
+    "en": [
+     "7 Grand Slam titles",
+     "3 Grand Slams in 1988"
+    ],
+    "es": [
+     "7 títulos de Grand Slam",
+     "3 Grand Slam en 1988"
+    ]
+   }
+  },
+  {
+   "slug": "boris-becker",
+   "name": "Boris Becker",
+   "flag": "🇩🇪",
+   "country": {
+    "fr": "Années 80",
+    "en": "The 1980s",
+    "es": "Años 80"
+   },
+   "era": "1984–1999",
+   "why": {
+    "fr": "« Boum Boum » a gagné Wimbledon en 1985 à seulement 17 ans, le plus jeune vainqueur de l'histoire chez les hommes. Service canon, plongeons spectaculaires : il a fait exploser la popularité du tennis en Allemagne.",
+    "en": "'Boom Boom' won Wimbledon in 1985 aged just 17, the youngest men's champion in history. A cannon serve and spectacular dives made tennis explode in popularity in Germany.",
+    "es": "«Boom Boom» ganó Wimbledon en 1985 con solo 17 años, el campeón masculino más joven de la historia. Saque cañonero y estiradas espectaculares: disparó la popularidad del tenis en Alemania."
+   },
+   "palmares": {
+    "fr": [
+     "6 titres du Grand Chelem",
+     "Plus jeune vainqueur de Wimbledon (17 ans)"
+    ],
+    "en": [
+     "6 Grand Slam titles",
+     "Youngest Wimbledon champion (17)"
+    ],
+    "es": [
+     "6 títulos de Grand Slam",
+     "Campeón más joven de Wimbledon (17 años)"
+    ]
+   }
+  },
+  {
+   "slug": "yannick-noah",
+   "name": "Yannick Noah",
+   "flag": "🇫🇷",
+   "country": {
+    "fr": "Années 80",
+    "en": "The 1980s",
+    "es": "Años 80"
+   },
+   "era": "1977–1996",
+   "why": {
+    "fr": "Vainqueur de Roland-Garros en 1983, Noah est toujours le dernier Français à avoir gagné un tournoi du Grand Chelem en simple. Athlète charismatique, il a aussi mené la France à la Coupe Davis comme capitaine en 1991 et 1996.",
+    "en": "Roland-Garros champion in 1983, Noah is still the last Frenchman to win a Grand Slam singles title. A charismatic athlete, he also captained France to Davis Cup glory in 1991 and 1996.",
+    "es": "Campeón de Roland Garros en 1983, Noah sigue siendo el último francés en ganar un Grand Slam individual. Atleta carismático, también llevó a Francia a ganar la Copa Davis como capitán en 1991 y 1996."
+   },
+   "palmares": {
+    "fr": [
+     "Roland-Garros 1983",
+     "Coupe Davis 1991 et 1996 (capitaine)"
+    ],
+    "en": [
+     "Roland-Garros 1983",
+     "Davis Cup 1991 and 1996 (captain)"
+    ],
+    "es": [
+     "Roland Garros 1983",
+     "Copa Davis 1991 y 1996 (capitán)"
+    ]
+   }
+  },
+  {
+   "slug": "martina-navratilova",
+   "name": "Martina Navratilova",
+   "flag": "🇺🇸",
+   "country": {
+    "fr": "Années 80",
+    "en": "The 1980s",
+    "es": "Años 80"
+   },
+   "era": "1975–2006",
+   "why": {
+    "fr": "La reine du gazon : 9 titres à Wimbledon, un record. Navratilova a révolutionné le tennis féminin par son jeu d'attaque et sa préparation physique, et sa rivalité avec Chris Evert a marqué toute une époque.",
+    "en": "The queen of grass: 9 Wimbledon titles, a record. Navratilova revolutionised women's tennis with her attacking game and fitness, and her rivalry with Chris Evert defined an era.",
+    "es": "La reina de la hierba: 9 títulos en Wimbledon, un récord. Navratilova revolucionó el tenis femenino con su juego de ataque y su preparación física, y su rivalidad con Chris Evert marcó una época."
+   },
+   "palmares": {
+    "fr": [
+     "18 titres du Grand Chelem en simple",
+     "9 Wimbledon (record)"
+    ],
+    "en": [
+     "18 Grand Slam singles titles",
+     "9 Wimbledons (record)"
+    ],
+    "es": [
+     "18 Grand Slam individuales",
+     "9 Wimbledon (récord)"
+    ]
+   }
+  },
+  {
+   "slug": "chris-evert",
+   "name": "Chris Evert",
+   "flag": "🇺🇸",
+   "country": {
+    "fr": "Années 80",
+    "en": "The 1980s",
+    "es": "Años 80"
+   },
+   "era": "1972–1989",
+   "why": {
+    "fr": "La régularité incarnée, avec un revers à deux mains devenu modèle pour des générations. Evert a gagné au moins un titre du Grand Chelem pendant 13 saisons de suite, dont 7 Roland-Garros.",
+    "en": "Consistency personified, with a two-handed backhand that became a model for generations. Evert won at least one Grand Slam title for 13 straight seasons, including 7 Roland-Garros crowns.",
+    "es": "La regularidad hecha tenista, con un revés a dos manos que fue modelo para generaciones. Evert ganó al menos un Grand Slam durante 13 temporadas seguidas, incluidos 7 Roland Garros."
+   },
+   "palmares": {
+    "fr": [
+     "18 titres du Grand Chelem en simple",
+     "7 Roland-Garros"
+    ],
+    "en": [
+     "18 Grand Slam singles titles",
+     "7 Roland-Garros"
+    ],
+    "es": [
+     "18 Grand Slam individuales",
+     "7 Roland Garros"
+    ]
+   }
+  },
+  {
+   "slug": "pete-sampras",
+   "name": "Pete Sampras",
+   "flag": "🇺🇸",
+   "country": {
+    "fr": "Années 90",
+    "en": "The 1990s",
+    "es": "Años 90"
+   },
+   "era": "1988–2002",
+   "why": {
+    "fr": "« Pistol Pete » : le meilleur service de son époque et un jeu d'attaque parfait. Sampras a été numéro 1 mondial en fin d'année six saisons de suite et a gagné 7 fois Wimbledon.",
+    "en": "'Pistol Pete': the best serve of his era and a flawless attacking game. Sampras finished as year-end world No. 1 six years in a row and won Wimbledon seven times.",
+    "es": "«Pistol Pete»: el mejor saque de su época y un juego de ataque perfecto. Sampras terminó seis años seguidos como número 1 y ganó Wimbledon siete veces."
+   },
+   "palmares": {
+    "fr": [
+     "14 titres du Grand Chelem",
+     "7 Wimbledon",
+     "6 fois n°1 mondial en fin d'année"
+    ],
+    "en": [
+     "14 Grand Slam titles",
+     "7 Wimbledons",
+     "6 year-end No. 1 finishes"
+    ],
+    "es": [
+     "14 títulos de Grand Slam",
+     "7 Wimbledon",
+     "6 veces número 1 a final de año"
+    ]
+   }
+  },
+  {
+   "slug": "andre-agassi",
+   "name": "Andre Agassi",
+   "flag": "🇺🇸",
+   "country": {
+    "fr": "Années 90",
+    "en": "The 1990s",
+    "es": "Años 90"
+   },
+   "era": "1986–2006",
+   "why": {
+    "fr": "Le meilleur relanceur de l'histoire selon beaucoup. Rebelle aux cheveux longs devenu sage, Agassi a remporté les quatre tournois du Grand Chelem et l'or olympique en 1996.",
+    "en": "Many call him the greatest returner ever. The long-haired rebel who grew wise, Agassi won all four Grand Slam tournaments and Olympic gold in 1996.",
+    "es": "Para muchos, el mejor restador de la historia. El rebelde de pelo largo que maduró, Agassi ganó los cuatro Grand Slam y el oro olímpico en 1996."
+   },
+   "palmares": {
+    "fr": [
+     "8 titres du Grand Chelem",
+     "Grand Chelem en carrière",
+     "Champion olympique 1996"
+    ],
+    "en": [
+     "8 Grand Slam titles",
+     "Career Grand Slam",
+     "1996 Olympic champion"
+    ],
+    "es": [
+     "8 títulos de Grand Slam",
+     "Grand Slam en su carrera",
+     "Campeón olímpico 1996"
+    ]
+   }
+  },
+  {
+   "slug": "stefan-edberg",
+   "name": "Stefan Edberg",
+   "flag": "🇸🇪",
+   "country": {
+    "fr": "Années 90",
+    "en": "The 1990s",
+    "es": "Años 90"
+   },
+   "era": "1983–1996",
+   "why": {
+    "fr": "L'élégance du service-volée. Edberg a gagné six titres du Grand Chelem avec un jeu offensif et un fair-play exemplaire : le prix du fair-play de l'ATP porte aujourd'hui son nom.",
+    "en": "The elegance of serve-and-volley. Edberg won six Grand Slam titles with an attacking game and exemplary sportsmanship: the ATP sportsmanship award now bears his name.",
+    "es": "La elegancia del saque-red. Edberg ganó seis Grand Slam con un juego ofensivo y una deportividad ejemplar: el premio a la deportividad de la ATP lleva hoy su nombre."
+   },
+   "palmares": {
+    "fr": [
+     "6 titres du Grand Chelem",
+     "Prix du fair-play ATP à son nom"
+    ],
+    "en": [
+     "6 Grand Slam titles",
+     "ATP sportsmanship award named after him"
+    ],
+    "es": [
+     "6 títulos de Grand Slam",
+     "El premio a la deportividad ATP lleva su nombre"
+    ]
+   }
+  },
+  {
+   "slug": "steffi-graf",
+   "name": "Steffi Graf",
+   "flag": "🇩🇪",
+   "country": {
+    "fr": "Années 90",
+    "en": "The 1990s",
+    "es": "Años 90"
+   },
+   "era": "1982–1999",
+   "why": {
+    "fr": "La seule joueuse à avoir réalisé le « Golden Slam » : les quatre Grands Chelems et l'or olympique la même année, en 1988. Son coup droit et son jeu de jambes ont dominé le tennis pendant plus de dix ans.",
+    "en": "The only player to achieve the 'Golden Slam': all four Grand Slams and Olympic gold in the same year, 1988. Her forehand and footwork dominated tennis for more than a decade.",
+    "es": "La única jugadora que logró el «Golden Slam»: los cuatro Grand Slam y el oro olímpico el mismo año, 1988. Su derecha y su juego de piernas dominaron el tenis durante más de una década."
+   },
+   "palmares": {
+    "fr": [
+     "22 titres du Grand Chelem",
+     "Golden Slam 1988",
+     "377 semaines n°1 mondiale"
+    ],
+    "en": [
+     "22 Grand Slam titles",
+     "1988 Golden Slam",
+     "377 weeks at No. 1"
+    ],
+    "es": [
+     "22 títulos de Grand Slam",
+     "Golden Slam 1988",
+     "377 semanas como número 1"
+    ]
+   }
+  },
+  {
+   "slug": "monica-seles",
+   "name": "Monica Seles",
+   "flag": "🇺🇸",
+   "country": {
+    "fr": "Années 90",
+    "en": "The 1990s",
+    "es": "Años 90"
+   },
+   "era": "1989–2003",
+   "why": {
+    "fr": "Coups à deux mains des deux côtés et frappe de balle précoce : Seles a gagné 8 titres du Grand Chelem avant ses 20 ans. En 1993, elle est poignardée sur un court à Hambourg et doit s'arrêter plus de deux ans ; elle revient et gagne encore l'Open d'Australie 1996.",
+    "en": "Two-handed on both sides and taking the ball early, Seles won 8 Grand Slam titles before turning 20. In 1993 she was stabbed on court in Hamburg and was out for more than two years; she came back to win the 1996 Australian Open.",
+    "es": "A dos manos por ambos lados y golpeando la bola muy pronto, Seles ganó 8 Grand Slam antes de cumplir 20 años. En 1993 fue apuñalada en una pista de Hamburgo y estuvo más de dos años sin jugar; volvió para ganar el Abierto de Australia 1996."
+   },
+   "palmares": {
+    "fr": [
+     "9 titres du Grand Chelem",
+     "8 avant ses 20 ans"
+    ],
+    "en": [
+     "9 Grand Slam titles",
+     "8 before turning 20"
+    ],
+    "es": [
+     "9 títulos de Grand Slam",
+     "8 antes de los 20 años"
+    ]
+   }
+  },
+  {
+   "slug": "martina-hingis",
+   "name": "Martina Hingis",
+   "flag": "🇨🇭",
+   "country": {
+    "fr": "Années 90",
+    "en": "The 1990s",
+    "es": "Años 90"
+   },
+   "era": "1994–2017",
+   "why": {
+    "fr": "Numéro 1 mondiale à 16 ans, la plus jeune de l'histoire. Hingis gagnait par l'intelligence tactique et le toucher plutôt que par la puissance, et a aussi brillé en double jusqu'à la fin de sa carrière.",
+    "en": "World No. 1 at 16, the youngest ever. Hingis won with tactical intelligence and touch rather than power, and also starred in doubles right to the end of her career.",
+    "es": "Número 1 del mundo con 16 años, la más joven de la historia. Hingis ganaba con inteligencia táctica y toque más que con potencia, y brilló también en dobles hasta el final de su carrera."
+   },
+   "palmares": {
+    "fr": [
+     "5 titres du Grand Chelem en simple",
+     "Plus jeune n°1 mondiale (16 ans)"
+    ],
+    "en": [
+     "5 Grand Slam singles titles",
+     "Youngest world No. 1 (16)"
+    ],
+    "es": [
+     "5 Grand Slam individuales",
+     "Número 1 más joven (16 años)"
+    ]
+   }
+  },
+  {
+   "slug": "gustavo-kuerten",
+   "name": "Gustavo Kuerten",
+   "flag": "🇧🇷",
+   "country": {
+    "fr": "Années 90",
+    "en": "The 1990s",
+    "es": "Años 90"
+   },
+   "era": "1995–2008",
+   "why": {
+    "fr": "« Guga » a gagné Roland-Garros trois fois (1997, 2000, 2001) et le cœur du public parisien, au point de dessiner un cœur dans la terre battue après son troisième titre.",
+    "en": "'Guga' won Roland-Garros three times (1997, 2000, 2001) and the hearts of the Paris crowd, famously drawing a heart in the clay after his third title.",
+    "es": "«Guga» ganó Roland Garros tres veces (1997, 2000, 2001) y el corazón del público de París, hasta dibujar un corazón en la tierra tras su tercer título."
+   },
+   "palmares": {
+    "fr": [
+     "3 Roland-Garros",
+     "N°1 mondial fin 2000"
+    ],
+    "en": [
+     "3 Roland-Garros",
+     "Year-end No. 1 in 2000"
+    ],
+    "es": [
+     "3 Roland Garros",
+     "Número 1 a final de 2000"
+    ]
+   }
+  },
+  {
+   "slug": "roger-federer",
+   "name": "Roger Federer",
+   "flag": "🇨🇭",
+   "country": {
+    "fr": "Années 2000",
+    "en": "The 2000s",
+    "es": "Años 2000"
+   },
+   "era": "1998–2022",
+   "why": {
+    "fr": "Pour beaucoup, le joueur le plus élégant de l'histoire. Federer a gagné 20 titres du Grand Chelem, dont 8 Wimbledon, et a été numéro 1 mondial pendant 310 semaines, dont 237 consécutives. Sa rivalité avec Nadal a fait du tennis un sport planétaire.",
+    "en": "For many, the most elegant player in history. Federer won 20 Grand Slam titles, including 8 Wimbledons, and spent 310 weeks at world No. 1, 237 of them in a row. His rivalry with Nadal made tennis a global sport.",
+    "es": "Para muchos, el jugador más elegante de la historia. Federer ganó 20 Grand Slam, entre ellos 8 Wimbledon, y fue número 1 durante 310 semanas, 237 seguidas. Su rivalidad con Nadal convirtió el tenis en un deporte global."
+   },
+   "palmares": {
+    "fr": [
+     "20 titres du Grand Chelem",
+     "8 Wimbledon (record)",
+     "237 semaines de suite n°1"
+    ],
+    "en": [
+     "20 Grand Slam titles",
+     "8 Wimbledons (record)",
+     "237 consecutive weeks at No. 1"
+    ],
+    "es": [
+     "20 títulos de Grand Slam",
+     "8 Wimbledon (récord)",
+     "237 semanas seguidas como número 1"
+    ]
+   }
+  },
+  {
+   "slug": "serena-williams",
+   "name": "Serena Williams",
+   "flag": "🇺🇸",
+   "country": {
+    "fr": "Années 2000",
+    "en": "The 2000s",
+    "es": "Años 2000"
+   },
+   "era": "1995–2022",
+   "why": {
+    "fr": "La plus grande championne de l'ère Open : 23 titres du Grand Chelem en simple. Service dévastateur, puissance inédite, mental hors norme : elle a gagné l'Open d'Australie 2017 alors qu'elle était enceinte.",
+    "en": "The greatest champion of the Open era: 23 Grand Slam singles titles. A devastating serve, unprecedented power and an extraordinary mindset: she won the 2017 Australian Open while pregnant.",
+    "es": "La mayor campeona de la Era Abierta: 23 Grand Slam individuales. Saque demoledor, potencia inédita y una mentalidad fuera de serie: ganó el Abierto de Australia 2017 embarazada."
+   },
+   "palmares": {
+    "fr": [
+     "23 titres du Grand Chelem en simple (record de l'ère Open)",
+     "4 médailles d'or olympiques"
+    ],
+    "en": [
+     "23 Grand Slam singles titles (Open-era record)",
+     "4 Olympic gold medals"
+    ],
+    "es": [
+     "23 Grand Slam individuales (récord de la Era Abierta)",
+     "4 medallas de oro olímpicas"
+    ]
+   }
+  },
+  {
+   "slug": "venus-williams",
+   "name": "Venus Williams",
+   "flag": "🇺🇸",
+   "country": {
+    "fr": "Années 2000",
+    "en": "The 2000s",
+    "es": "Años 2000"
+   },
+   "era": "1994–",
+   "why": {
+    "fr": "Pionnière avec sa sœur Serena, Venus a gagné 5 fois Wimbledon. Elle s'est aussi battue pour l'égalité des primes entre hommes et femmes à Wimbledon, obtenue en 2007.",
+    "en": "A pioneer alongside her sister Serena, Venus won Wimbledon five times. She also fought for equal prize money for men and women at Wimbledon, won in 2007.",
+    "es": "Pionera junto a su hermana Serena, Venus ganó Wimbledon cinco veces. También luchó por la igualdad de premios entre hombres y mujeres en Wimbledon, lograda en 2007."
+   },
+   "palmares": {
+    "fr": [
+     "7 titres du Grand Chelem en simple",
+     "5 Wimbledon"
+    ],
+    "en": [
+     "7 Grand Slam singles titles",
+     "5 Wimbledons"
+    ],
+    "es": [
+     "7 Grand Slam individuales",
+     "5 Wimbledon"
+    ]
+   }
+  },
+  {
+   "slug": "justine-henin",
+   "name": "Justine Henin",
+   "flag": "🇧🇪",
+   "country": {
+    "fr": "Années 2000",
+    "en": "The 2000s",
+    "es": "Años 2000"
+   },
+   "era": "1999–2011",
+   "why": {
+    "fr": "Le plus beau revers à une main du tennis féminin. Petite par la taille mais immense par le talent, Henin a gagné 7 titres du Grand Chelem, dont 4 Roland-Garros.",
+    "en": "The most beautiful one-handed backhand in women's tennis. Small in stature but huge in talent, Henin won 7 Grand Slam titles, including 4 Roland-Garros.",
+    "es": "El revés a una mano más bonito del tenis femenino. Pequeña de estatura pero inmensa de talento, Henin ganó 7 Grand Slam, entre ellos 4 Roland Garros."
+   },
+   "palmares": {
+    "fr": [
+     "7 titres du Grand Chelem",
+     "4 Roland-Garros"
+    ],
+    "en": [
+     "7 Grand Slam titles",
+     "4 Roland-Garros"
+    ],
+    "es": [
+     "7 títulos de Grand Slam",
+     "4 Roland Garros"
+    ]
+   }
+  },
+  {
+   "slug": "marat-safin",
+   "name": "Marat Safin",
+   "flag": "🇷🇺",
+   "country": {
+    "fr": "Années 2000",
+    "en": "The 2000s",
+    "es": "Años 2000"
+   },
+   "era": "1997–2009",
+   "why": {
+    "fr": "Talent brut et caractère volcanique. Safin a écrasé Pete Sampras en finale de l'US Open 2000 à 20 ans, puis gagné l'Open d'Australie 2005. Il est aussi célèbre pour le nombre de raquettes qu'il a cassées.",
+    "en": "Raw talent and a volcanic temper. Safin crushed Pete Sampras in the 2000 US Open final at 20, then won the 2005 Australian Open. He is also famous for the number of rackets he smashed.",
+    "es": "Talento puro y carácter volcánico. Safin arrolló a Pete Sampras en la final del US Open 2000 con 20 años y ganó el Abierto de Australia 2005. También es famoso por la cantidad de raquetas que rompió."
+   },
+   "palmares": {
+    "fr": [
+     "2 titres du Grand Chelem",
+     "N°1 mondial en 2000"
+    ],
+    "en": [
+     "2 Grand Slam titles",
+     "World No. 1 in 2000"
+    ],
+    "es": [
+     "2 títulos de Grand Slam",
+     "Número 1 en 2000"
+    ]
+   }
+  },
+  {
+   "slug": "amelie-mauresmo",
+   "name": "Amélie Mauresmo",
+   "flag": "🇫🇷",
+   "country": {
+    "fr": "Années 2000",
+    "en": "The 2000s",
+    "es": "Años 2000"
+   },
+   "era": "1993–2009",
+   "why": {
+    "fr": "Première Française numéro 1 mondiale, en 2004. Mauresmo a gagné l'Open d'Australie et Wimbledon en 2006 avec un jeu complet et un superbe revers à une main, puis est devenue directrice de Roland-Garros.",
+    "en": "The first Frenchwoman to reach world No. 1, in 2004. Mauresmo won the Australian Open and Wimbledon in 2006 with an all-court game and a superb one-handed backhand, and later became Roland-Garros tournament director.",
+    "es": "La primera francesa número 1 del mundo, en 2004. Mauresmo ganó el Abierto de Australia y Wimbledon en 2006 con un juego completo y un gran revés a una mano, y después fue directora de Roland Garros."
+   },
+   "palmares": {
+    "fr": [
+     "Open d'Australie et Wimbledon 2006",
+     "Première Française n°1 mondiale"
+    ],
+    "en": [
+     "Australian Open and Wimbledon 2006",
+     "First Frenchwoman ranked No. 1"
+    ],
+    "es": [
+     "Abierto de Australia y Wimbledon 2006",
+     "Primera francesa número 1"
+    ]
+   }
+  },
+  {
+   "slug": "maria-sharapova",
+   "name": "Maria Sharapova",
+   "flag": "🇷🇺",
+   "country": {
+    "fr": "Années 2000",
+    "en": "The 2000s",
+    "es": "Años 2000"
+   },
+   "era": "2001–2020",
+   "why": {
+    "fr": "Championne de Wimbledon à 17 ans en 2004 en battant Serena Williams, Sharapova a remporté les quatre tournois du Grand Chelem au cours de sa carrière, avec une rage de vaincre légendaire.",
+    "en": "Wimbledon champion at 17 in 2004, beating Serena Williams, Sharapova went on to win all four Grand Slam tournaments with a legendary will to win.",
+    "es": "Campeona de Wimbledon con 17 años en 2004 tras vencer a Serena Williams, Sharapova ganó los cuatro Grand Slam con unas ganas de ganar legendarias."
+   },
+   "palmares": {
+    "fr": [
+     "5 titres du Grand Chelem",
+     "Grand Chelem en carrière"
+    ],
+    "en": [
+     "5 Grand Slam titles",
+     "Career Grand Slam"
+    ],
+    "es": [
+     "5 títulos de Grand Slam",
+     "Grand Slam en su carrera"
+    ]
+   }
+  },
+  {
+   "slug": "rafael-nadal",
+   "name": "Rafael Nadal",
+   "flag": "🇪🇸",
+   "country": {
+    "fr": "Années 2010",
+    "en": "The 2010s",
+    "es": "Años 2010"
+   },
+   "era": "2001–2024",
+   "why": {
+    "fr": "Le roi de la terre battue : 14 titres à Roland-Garros, un record peut-être imbattable dans tout le sport. Lift monstrueux, combativité sans limite : Nadal a gagné 22 titres du Grand Chelem et l'or olympique en simple.",
+    "en": "The king of clay: 14 Roland-Garros titles, a record that may be unbeatable in all of sport. Monstrous topspin and limitless fight: Nadal won 22 Grand Slam titles and Olympic singles gold.",
+    "es": "El rey de la tierra batida: 14 Roland Garros, un récord quizá imbatible en todo el deporte. Efecto liftado monstruoso y lucha sin límites: Nadal ganó 22 Grand Slam y el oro olímpico individual."
+   },
+   "palmares": {
+    "fr": [
+     "22 titres du Grand Chelem",
+     "14 Roland-Garros (record)",
+     "Champion olympique 2008"
+    ],
+    "en": [
+     "22 Grand Slam titles",
+     "14 Roland-Garros (record)",
+     "2008 Olympic champion"
+    ],
+    "es": [
+     "22 títulos de Grand Slam",
+     "14 Roland Garros (récord)",
+     "Campeón olímpico 2008"
+    ]
+   }
+  },
+  {
+   "slug": "novak-djokovic",
+   "name": "Novak Djokovic",
+   "flag": "🇷🇸",
+   "country": {
+    "fr": "Années 2010",
+    "en": "The 2010s",
+    "es": "Años 2010"
+   },
+   "era": "2003–",
+   "why": {
+    "fr": "Le joueur aux records : le plus de titres du Grand Chelem chez les hommes (24 à fin 2025) et le plus de semaines à la place de numéro 1 mondial. Défense élastique, retour de service exceptionnel, mental d'acier. Il a enfin décroché l'or olympique en 2024.",
+    "en": "The record-breaker: most men's Grand Slam titles (24 as of end-2025) and most weeks at world No. 1. Elastic defence, an exceptional return and nerves of steel. He finally won Olympic gold in 2024.",
+    "es": "El jugador de los récords: más Grand Slam masculinos (24 a finales de 2025) y más semanas como número 1. Defensa elástica, resto excepcional y mentalidad de acero. Por fin ganó el oro olímpico en 2024."
+   },
+   "palmares": {
+    "fr": [
+     "24 titres du Grand Chelem (record masculin, fin 2025)",
+     "Record de semaines n°1 mondial",
+     "Champion olympique 2024"
+    ],
+    "en": [
+     "24 Grand Slam titles (men's record, end-2025)",
+     "Record weeks at No. 1",
+     "2024 Olympic champion"
+    ],
+    "es": [
+     "24 Grand Slam (récord masculino, fin de 2025)",
+     "Récord de semanas como número 1",
+     "Campeón olímpico 2024"
+    ]
+   }
+  },
+  {
+   "slug": "andy-murray",
+   "name": "Andy Murray",
+   "flag": "🇬🇧",
+   "country": {
+    "fr": "Années 2010",
+    "en": "The 2010s",
+    "es": "Años 2010"
+   },
+   "era": "2005–2024",
+   "why": {
+    "fr": "Celui qui a brisé le règne du « Big 3 ». Murray a mis fin à 77 ans d'attente britannique en gagnant Wimbledon en 2013, a remporté deux fois l'or olympique en simple et a fini numéro 1 mondial en 2016.",
+    "en": "The man who broke into the 'Big 3' era. Murray ended 77 years of British waiting by winning Wimbledon in 2013, won Olympic singles gold twice and finished 2016 as world No. 1.",
+    "es": "El que rompió el reinado del «Big 3». Murray acabó con 77 años de espera británica al ganar Wimbledon en 2013, ganó dos oros olímpicos individuales y terminó 2016 como número 1."
+   },
+   "palmares": {
+    "fr": [
+     "3 titres du Grand Chelem",
+     "2 fois champion olympique",
+     "N°1 mondial fin 2016"
+    ],
+    "en": [
+     "3 Grand Slam titles",
+     "2-time Olympic champion",
+     "Year-end No. 1 in 2016"
+    ],
+    "es": [
+     "3 títulos de Grand Slam",
+     "2 veces campeón olímpico",
+     "Número 1 a final de 2016"
+    ]
+   }
+  },
+  {
+   "slug": "stan-wawrinka",
+   "name": "Stan Wawrinka",
+   "flag": "🇨🇭",
+   "country": {
+    "fr": "Années 2010",
+    "en": "The 2010s",
+    "es": "Años 2010"
+   },
+   "era": "2002–",
+   "why": {
+    "fr": "Le revers à une main le plus dévastateur de sa génération. Wawrinka a gagné trois titres du Grand Chelem en pleine ère du « Big 3 », en battant à chaque fois le numéro 1 mondial.",
+    "en": "The most devastating one-handed backhand of his generation. Wawrinka won three Grand Slam titles in the middle of the 'Big 3' era.",
+    "es": "El revés a una mano más demoledor de su generación. Wawrinka ganó tres Grand Slam en plena era del «Big 3»."
+   },
+   "palmares": {
+    "fr": [
+     "3 titres du Grand Chelem",
+     "Open d'Australie 2014, Roland-Garros 2015, US Open 2016"
+    ],
+    "en": [
+     "3 Grand Slam titles",
+     "2014 Australian Open, 2015 Roland-Garros, 2016 US Open"
+    ],
+    "es": [
+     "3 títulos de Grand Slam",
+     "Abierto de Australia 2014, Roland Garros 2015, US Open 2016"
+    ]
+   }
+  },
+  {
+   "slug": "li-na",
+   "name": "Li Na",
+   "flag": "🇨🇳",
+   "country": {
+    "fr": "Années 2010",
+    "en": "The 2010s",
+    "es": "Años 2010"
+   },
+   "era": "1999–2014",
+   "why": {
+    "fr": "La pionnière du tennis asiatique : première joueuse d'Asie à gagner un tournoi du Grand Chelem en simple, à Roland-Garros en 2011. Elle a déclenché un boom du tennis en Chine.",
+    "en": "Asian tennis's pioneer: the first player from Asia to win a Grand Slam singles title, at Roland-Garros in 2011. She sparked a tennis boom in China.",
+    "es": "La pionera del tenis asiático: la primera jugadora de Asia en ganar un Grand Slam individual, en Roland Garros 2011. Desató un boom del tenis en China."
+   },
+   "palmares": {
+    "fr": [
+     "Roland-Garros 2011",
+     "Open d'Australie 2014"
+    ],
+    "en": [
+     "Roland-Garros 2011",
+     "Australian Open 2014"
+    ],
+    "es": [
+     "Roland Garros 2011",
+     "Abierto de Australia 2014"
+    ]
+   }
+  },
+  {
+   "slug": "angelique-kerber",
+   "name": "Angelique Kerber",
+   "flag": "🇩🇪",
+   "country": {
+    "fr": "Années 2010",
+    "en": "The 2010s",
+    "es": "Años 2010"
+   },
+   "era": "2003–2024",
+   "why": {
+    "fr": "Gauchère à la défense phénoménale, Kerber a réalisé une saison 2016 historique (Open d'Australie, US Open, numéro 1 mondiale) avant de gagner Wimbledon en 2018.",
+    "en": "A left-hander with phenomenal defence, Kerber had a historic 2016 (Australian Open, US Open, world No. 1) before winning Wimbledon in 2018.",
+    "es": "Zurda con una defensa fenomenal, Kerber firmó un 2016 histórico (Abierto de Australia, US Open, número 1) antes de ganar Wimbledon en 2018."
+   },
+   "palmares": {
+    "fr": [
+     "3 titres du Grand Chelem",
+     "N°1 mondiale en 2016"
+    ],
+    "en": [
+     "3 Grand Slam titles",
+     "World No. 1 in 2016"
+    ],
+    "es": [
+     "3 títulos de Grand Slam",
+     "Número 1 en 2016"
+    ]
+   }
+  },
+  {
+   "slug": "naomi-osaka",
+   "name": "Naomi Osaka",
+   "flag": "🇯🇵",
+   "country": {
+    "fr": "Années 2010",
+    "en": "The 2010s",
+    "es": "Años 2010"
+   },
+   "era": "2013–",
+   "why": {
+    "fr": "Quatre titres du Grand Chelem entre 2018 et 2021, tous sur dur. Osaka a aussi ouvert le débat sur la santé mentale des sportifs de haut niveau.",
+    "en": "Four Grand Slam titles between 2018 and 2021, all on hard courts. Osaka also opened up the debate on mental health in elite sport.",
+    "es": "Cuatro Grand Slam entre 2018 y 2021, todos en pista dura. Osaka también abrió el debate sobre la salud mental en el deporte de élite."
+   },
+   "palmares": {
+    "fr": [
+     "4 titres du Grand Chelem",
+     "Première Asiatique n°1 mondiale"
+    ],
+    "en": [
+     "4 Grand Slam titles",
+     "First Asian world No. 1"
+    ],
+    "es": [
+     "4 títulos de Grand Slam",
+     "Primera asiática número 1"
+    ]
+   }
+  }
+ ]
+}
