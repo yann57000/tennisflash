@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Debug Wikipédia (temporaire)
+        run: python debug_wiki.py || true
       - name: Outils d'images (images de partage)
         run: pip install -q pillow || true
       - name: Lire l'actu et générer le site
