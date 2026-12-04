@@ -197,7 +197,7 @@ def parse_top10(raw):
     return out
 
 
-def update_players(data_dir, Q, offline, per_run=45):
+def update_players(data_dir, Q, offline, per_run=20):
     path = os.path.join(data_dir, "players.json")
     try:
         cur = json.load(open(path, encoding="utf-8"))
@@ -207,7 +207,7 @@ def update_players(data_dir, Q, offline, per_run=45):
         return cur
     now = dt.datetime.now(dt.timezone.utc)
     ws = [p["w"] for t in ("ATP", "WTA") for p in (Q.get(f"rk_{t}") or {}).get("list", []) if p.get("w")]
-    want = ws + [w + "_career_statistics" for w in ws]
+    want = ws          # (les pages « career statistics » n'ont plus de bilans face-à-face exploitables)
     for k in [k for k in cur if k not in want]:
         del cur[k]
     stale = sorted((w for w in want if not cur.get(w, {}).get("ts") or now - dt.datetime.fromisoformat(cur[w]["ts"]) > dt.timedelta(hours=20)),
