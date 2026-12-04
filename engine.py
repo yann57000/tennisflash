@@ -147,6 +147,22 @@ def day_label(d, lang):
     return f'{tt["days"][d.weekday()].capitalize()} {d.day} {tt["months"][d.month - 1]}'
 
 
+_CRX = {}
+
+
+def countries_of(title):
+    """Pays cités dans un titre (mots entiers, sans accents)."""
+    t = norm(title).replace("’", "'")
+    out = []
+    for c in CFG.get("countries", []):
+        rx = _CRX.get(c["k"])
+        if rx is None:
+            rx = _CRX[c["k"]] = re.compile(r"\b(" + "|".join(re.escape(w.strip()) for w in c["w"]) + r")\b")
+        if rx.search(t):
+            out.append(c["k"])
+    return out
+
+
 def news_list(items, lang, limit=None):
     if not items:
         return f'<p class="none">{T[lang]["none"]}</p>'
@@ -159,7 +175,7 @@ def news_list(items, lang, limit=None):
                 out.append("</ul>")
             out.append(f'<h3 class="day">{e(lab)}</h3><ul class="nl">')
             last = lab
-        out.append(f'<li data-c="{e(n.get("c", ""))}"><time>{d.astimezone(tz()):%H:%M}</time><div>'
+        out.append(f'<li data-c="{e(n.get("c", ""))}" data-k=" {" ".join(countries_of(n["t"]))} "><time>{d.astimezone(tz()):%H:%M}</time><div>'
                    f'<a href="{e(n["u"])}" target="_blank" rel="noopener">{e(n["t"])}</a>'
                    f'<small>{e(n["s"])}{" · " + e(n["c"]) if n.get("c") else ""}</small></div></li>')
     out.append("</ul>")
@@ -170,15 +186,37 @@ def lang_prefix(lang):
     return "" if lang == CFG["langs"][0] else f"{lang}/"
 
 
+SEARCH = {}
+UI = {"fr": {"q": "Chercher un joueur, un pays, une info…", "pages": "Fiches", "news": "Actus", "none": "Aucun résultat", "share": "Partager sur WhatsApp",
+             "install": "📲 Installer l'appli", "pref": "★ Ajouter à mes sources Google", "ago": ["à l'instant", "il y a {} min", "il y a {} h"],
+             "kind": {"stars": "Star", "legends": "Légende", "pays": "Pays", "": "Page"}, "une": "À la une", "media": "médias en parlent"},
+      "en": {"q": "Search a player, a country, a story…", "pages": "Pages", "news": "News", "none": "No results", "share": "Share on WhatsApp",
+             "install": "📲 Install the app", "pref": "★ Add to my Google sources", "ago": ["just now", "{} min ago", "{} h ago"],
+             "kind": {"stars": "Star", "legends": "Legend", "pays": "Nation", "": "Page"}, "une": "Top story", "media": "outlets covering it"},
+      "es": {"q": "Buscar un jugador, un torneo, una noticia…", "pages": "Fichas", "news": "Noticias", "none": "Sin resultados", "share": "Compartir en WhatsApp",
+             "install": "📲 Instalar la app", "pref": "★ Añadir a mis fuentes de Google", "ago": ["ahora", "hace {} min", "hace {} h"],
+             "kind": {"stars": "Estrella", "legends": "Leyenda", "pays": "País", "": "Página"}, "une": "En portada", "media": "medios lo cuentan"}}
+
+
+def ui(lang):
+    return UI.get(lang, UI["en"])
+
+
 def page(lang, rel, title, desc, body, active=""):
     """rel : chemin de la page depuis la racine de la langue (index.html, stars.html…)."""
     c = CFG["colors"]
-    depth = 0 if lang == CFG["langs"][0] else 1
+    if rel != "index.html":
+        kind = rel.split("/")[0] if "/" in rel else ""
+        short = re.split(r"\s+(?:·|:|\|)\s+", re.sub(r"\s*\|\s*" + re.escape(CFG["name"]) + r"$", "", title))[0]
+        rank = {"pays": 0, "stars": 1, "legends": 2}.get(kind, 3)
+        SEARCH.setdefault(lang, []).append({"t": short, "u": rel, "k": ui(lang)["kind"].get(kind, ui(lang)["kind"][""]), "r": rank})
+    sub = "../" * rel.count("/")                      # pages dans un sous-dossier (stars/…, legends/…)
+    depth = (0 if lang == CFG["langs"][0] else 1) + rel.count("/")
     up = "../" * depth
     base = CFG["site"]
     canon = base + lang_prefix(lang) + ("" if rel == "index.html" else rel)
     alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{base}{lang_prefix(l)}{"" if rel == "index.html" else rel}">' for l in CFG["langs"])
-    nav = "".join(f'<a{" class=on" if it["href"] == active else ""} href="{it["href"] if it["href"] != "index.html" else "./"}">{e(it["label"])}</a>'
+    nav = "".join(f'<a{" class=on" if it["href"] == active else ""} href="{it["href"] if it["href"].startswith("http") else sub + (it["href"] if it["href"] != "index.html" else "./")}">{e(it["label"])}</a>'
                   for it in CFG["nav"][lang])
     langs = "".join(f'<a{" class=on" if l == lang else ""} href="{up}{lang_prefix(l)}{"" if rel == "index.html" else rel}" hreflang="{l}">{l.upper()}</a>'
                     for l in CFG["langs"])
@@ -192,13 +230,16 @@ def page(lang, rel, title, desc, body, active=""):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}">{alts}{verif}
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="{c['bg']}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{canon}"><meta property="og:type" content="website">
-<meta property="og:image" content="{base}og.png"><link rel="icon" href="{up}icon.svg">
+<meta property="og:image" content="{base}og.png"><link rel="icon" href="{up}icon.svg"><link rel="manifest" href="{up}manifest.webmanifest"><link rel="apple-touch-icon" href="{up}icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@800&display=swap" rel="stylesheet">
 <style>{css()}</style>{ga}</head><body>
-<header><div class="in"><a class="lg" href="{up}{lang_prefix(lang) or './'}">{CFG['logo_html']}</a><nav class="lang" aria-label="{T[lang]['lang']}">{langs}</nav></div>
+<header><div class="in"><a class="lg" href="{sub}./">{CFG['logo_html']}</a><nav class="lang" aria-label="{T[lang]['lang']}">{langs}</nav></div>
+<div class="srch"><input id="q" type="search" placeholder="{e(ui(lang)['q'])}" aria-label="{e(ui(lang)['q'])}" autocomplete="off"><div id="sug" hidden></div></div>
 <nav class="rub">{nav}</nav></header>
-<main>{body}</main>
-<footer><div class="in">{foot}</div></footer></body></html>"""
+<main>{body}{share_bar(canon, title, lang) if "/" in rel else ""}</main>
+<footer><div class="in">{foot}<p class="fx"><button type="button" data-install hidden>{ui(lang)['install']}</button>
+<a href="https://www.google.com/preferences/source?q={CFG['site'].split('//')[1].strip('/')}" target="_blank" rel="noopener">{ui(lang)['pref']}</a></p></div></footer>
+{site_js(sub, lang, up)}</body></html>"""
 
 
 def css():
@@ -218,7 +259,7 @@ main{{max-width:860px;margin:0 auto;padding:6px 16px 40px}}
 .facts b{{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5b6472}}.facts span{{font-weight:700}}
 h2{{font:800 22px/1.2 'Inter Tight',Inter,sans-serif;margin:26px 0 6px}}h3.day{{font:800 15px 'Inter Tight',Inter,sans-serif;color:{c['link']};margin:18px 0 4px;text-transform:capitalize}}
 .meta{{font-size:13px;color:#5b6472;margin:0}}
-.tabs{{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}}.tabs button{{border:1px solid #d5d9e0;background:#fff;border-radius:99px;padding:5px 12px;font:600 13px Inter;cursor:pointer}}.tabs button.on{{background:{c['bg']};color:#fff;border-color:{c['bg']}}}
+.tabs{{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}}.ctab{{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}}.ctab button{{flex:none}}.tabs small{{opacity:.6;font-weight:700}}.pfiche{{display:block;margin:10px 0 0;background:{c['bg']};color:#fff;font-weight:700;padding:11px 14px;border-radius:12px;text-decoration:none}}.pfiche[hidden]{{display:none}}.tabs button{{border:1px solid #d5d9e0;background:#fff;border-radius:99px;padding:5px 12px;font:600 13px Inter;cursor:pointer}}.tabs button.on{{background:{c['bg']};color:#fff;border-color:{c['bg']}}}
 .nl{{list-style:none;margin:0;padding:0}}.nl li{{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #e6e8ec}}
 .nl time{{flex:none;width:44px;font:700 13px Inter;color:#5b6472;padding-top:2px}}.nl a{{color:#151a22;text-decoration:none;font-weight:600}}.nl a:hover{{color:{c['link']}}}
 .nl small{{display:block;color:#5b6472;font-size:12px;text-transform:uppercase;letter-spacing:.03em;margin-top:2px}}
@@ -227,6 +268,23 @@ h2{{font:800 22px/1.2 'Inter Tight',Inter,sans-serif;margin:26px 0 6px}}h3.day{{
 .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}}.card{{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px #0000000d}}
 .card b{{display:block;font:800 18px 'Inter Tight',Inter,sans-serif}}.card i{{font-style:normal;font-size:12px;font-weight:700;color:{c['link']};text-transform:uppercase;letter-spacing:.04em}}.card p{{margin:6px 0 0;font-size:15px}}
 .none{{color:#5b6472}}.cta{{display:inline-block;margin-top:12px;background:{c['accent']};color:{c['bg']};font-weight:800;padding:9px 16px;border-radius:99px;text-decoration:none}}
+.av{{width:84px;height:84px;border-radius:22px;background:linear-gradient(135deg,{c['bg2']},{c['bg']});display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex:none;position:relative}}
+.av b{{font:800 30px 'Inter Tight',Inter,sans-serif;color:{c['accent']}}}.av i{{position:absolute;top:-6px;right:-6px;font-style:normal;font-size:24px}}.av small{{font:700 11px Inter;opacity:.8}}
+.ph{{display:flex;gap:16px;align-items:center}}.ph h1{{margin:0}}.keys{{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}}.keys li{{background:#ffffff1f;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:600}}
+a.card{{text-decoration:none;color:#151a22;display:flex;gap:12px;align-items:center}}a.card:hover{{outline:2px solid {c['link']}}}a.card .av{{width:56px;height:56px;border-radius:16px}}a.card .av b{{font-size:20px}}a.card .av i{{font-size:18px}}
+.pic{{margin:14px 0 0;border-radius:18px;overflow:hidden;background:#0b2545}}.pic img{{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:50% 20%}}
+.pic figcaption{{font-size:12px;color:#ffffffb3;padding:6px 12px}}a.card img.mini{{width:56px;height:56px;border-radius:16px;object-fit:cover;object-position:50% 15%;flex:none}}
+.pal{{padding-left:18px}}.pal li{{margin:4px 0}}h2.ctry{{display:flex;gap:8px;align-items:center}}
+.srch{{max-width:860px;margin:12px auto 0;position:relative}}.srch input{{width:100%;box-sizing:border-box;height:42px;border-radius:21px;border:0;padding:0 16px;font:16px Inter,sans-serif;background:#ffffff1f;color:#fff}}
+.srch input::placeholder{{color:#ffffffa6}}.srch input:focus{{outline:3px solid {c['accent']};background:#ffffff2e}}
+#sug{{position:absolute;left:0;right:0;top:48px;z-index:9;background:#fff;border-radius:14px;box-shadow:0 10px 30px #0006;overflow:hidden;max-height:70vh;overflow-y:auto}}
+#sug .h{{font-size:11px;color:#5b6472;padding:8px 14px 2px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}}
+#sug a{{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid #eef0f3;color:#151a22;text-decoration:none}}#sug a b{{font-weight:600;font-size:15px}}#sug a span{{color:#5b6472;font-size:12px;flex:none}}#sug a:hover{{background:#f2f4f7}}
+.une{{display:block;background:#fff;border-radius:16px;padding:16px 18px;margin-top:18px;box-shadow:0 1px 2px #0000000d;border-left:5px solid {c['accent']};text-decoration:none;color:#151a22}}
+.une .kick{{display:inline-flex;align-items:center;gap:6px;color:#e31b23;text-transform:uppercase;letter-spacing:.08em;font:800 11px Inter}}.une .kick i{{width:7px;height:7px;border-radius:50%;background:#e31b23}}
+.une .un{{margin-left:10px;font-size:12px;color:#5b6472}}.une .ut{{display:block;margin-top:8px;font:700 20px/1.25 Inter,sans-serif}}.une .ub{{display:block;margin-top:8px;font-size:12px;color:#5b6472}}.une:hover .ut{{text-decoration:underline}}
+.share a{{display:inline-block;background:#25d366;color:#07361b;font-weight:700;padding:9px 15px;border-radius:99px;text-decoration:none;margin-top:16px}}
+.fx{{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 0}}.fx a,.fx button{{color:#fff;background:#ffffff1f;border:0;border-radius:99px;padding:7px 13px;font:600 13px Inter;text-decoration:none;cursor:pointer}}.fx [hidden]{{display:none}}
 footer{{background:{c['bg']};color:#ffffffb3;font-size:13px;padding:18px 16px 26px}}footer .in{{max-width:860px;margin:0 auto}}footer a{{color:#fff}}"""
 
 
@@ -243,9 +301,264 @@ def countdown(lang):
 
 
 def tabs_js():
-    return ("<script>document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on')});"
-            "b.classList.add('on');var c=b.dataset.c;document.querySelectorAll('.nl li').forEach(function(li){li.hidden=c&&li.dataset.c!==c});"
-            "document.querySelectorAll('h3.day').forEach(function(h){var u=h.nextElementSibling;h.hidden=u&&![].some.call(u.children,function(li){return!li.hidden})})}})</script>")
+    """Filtres combinés : rubrique (data-c) et pays (data-k), avec #pays=sn dans l'adresse pour partager."""
+    return ("<script>(function(){var f={c:'',k:''};function apply(){document.querySelectorAll('.nl li').forEach(function(li){"
+            "li.hidden=(f.c&&li.dataset.c!==f.c)||(f.k&&li.dataset.k.indexOf(' '+f.k+' ')<0)});"
+            "document.querySelectorAll('h3.day').forEach(function(h){var u=h.nextElementSibling;h.hidden=u&&![].some.call(u.children,function(li){return!li.hidden})})}"
+            "document.querySelectorAll('.tabs').forEach(function(t){t.querySelectorAll('button').forEach(function(b){b.onclick=function(){"
+            "t.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');f[t.dataset.f]=b.dataset.v;"
+            "if(t.dataset.f==='k'){try{history.replaceState(null,'',b.dataset.v?'#pays='+b.dataset.v:location.pathname)}catch(e){}"
+            "var a=document.getElementById('pfiche');if(a){a.hidden=!b.dataset.v;if(b.dataset.v){a.href='pays/'+b.dataset.v+'.html';a.textContent=a.dataset.l+' '+b.dataset.n+' →'}}}apply()}})});"
+            "var m=location.hash.match(/pays=([a-z]{2})/);if(m){var b=document.querySelector('.ctab button[data-v='+m[1]+']');if(b)b.click()}})()</script>")
+
+
+def initials(name):
+    parts = [p for p in re.split(r"[\s-]+", name.replace("'", "")) if p]
+    return (parts[0][0] + parts[-1][0]).upper() if len(parts) > 1 else name[:2].upper()
+
+
+def avatar(p, small=False):
+    return f'<div class="av"><i>{p["flag"]}</i><b>{e(initials(p["name"]))}</b>{"" if small or not p.get("num") else f"<small>#{e(p[chr(110)+chr(117)+chr(109)])}</small>"}</div>'
+
+
+def picture(p, root, lang):
+    if not p.get("img"):
+        return ""
+    cap = "Illustration" if lang == "fr" else "Illustration"
+    return f'<figure class="pic"><img src="{root}{p["img"]}" alt="{e(p["name"])}" loading="lazy"><figcaption>{cap}</figcaption></figure>'
+
+
+def update_people_news(people, lang, offline, per_run=4):
+    """Actu de chaque star (Google Actualités, quelques joueurs par passage, à tour de rôle)."""
+    path = os.path.join(DATA, f"people_{lang}.json")
+    try:
+        store = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        store = {}
+    if not offline:
+        todo = sorted(people, key=lambda p: store.get(p["slug"], {}).get("ts", ""))[:per_run]
+        for p in todo:
+            ent = store.setdefault(p["slug"], {"items": []})
+            ent["ts"] = NOW.isoformat()
+            url = f"https://news.google.com/rss/search?q={urllib.parse.quote(chr(34) + p['name'] + chr(34))}+when:30d&{GN.get(lang, GN['en'])}"
+            try:
+                items = parse_feed(fetch(url))
+            except Exception as ex:
+                print("   joueur", p["name"], ex)
+                continue
+            seen = {n["u"] for n in ent["items"]}
+            ent["items"] += [n for n in items if n["u"] not in seen]
+    keep = NOW - dt.timedelta(days=45)
+    for ent in store.values():
+        ent["items"] = sorted((n for n in ent["items"] if dt.datetime.fromisoformat(n["d"]) >= keep), key=lambda n: n["d"], reverse=True)[:40]
+    os.makedirs(DATA, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(store, f, ensure_ascii=False, separators=(",", ":"))
+    return store
+
+
+PT = {"fr": {"stars": "Les stars de la CAN 2027", "stars_sub": "Les joueurs à suivre, sous réserve de la qualification de leur pays. Clique pour la fiche complète et l'actu du joueur.",
+             "legends": "Les légendes de la CAN", "legends_sub": "Les joueurs qui ont écrit l'histoire de la Coupe d'Afrique, pays par pays. Clique pour savoir pourquoi ils sont entrés dans la légende.",
+             "news": "Son actu", "why": "Pourquoi c'est une légende", "pal": "Palmarès et records", "allstars": "← Toutes les stars", "alllegends": "← Toutes les légendes",
+             "others": "Les autres stars", "same": "Autres légendes"},
+      "en": {"stars": "AFCON 2027 stars", "stars_sub": "The players to watch, subject to their country qualifying. Tap for the full profile and the player's latest news.",
+             "legends": "AFCON legends", "legends_sub": "The players who wrote Africa Cup of Nations history, country by country. Tap to find out why they became legends.",
+             "news": "Latest news", "why": "Why he is a legend", "pal": "Honours and records", "allstars": "← All stars", "alllegends": "← All legends",
+             "others": "Other stars", "same": "More legends"}}
+
+
+def people_pages(lang, offline, urls, base_out):
+    path = os.path.join(ROOT, "people.json")
+    if not os.path.exists(path):
+        return
+    P = json.load(open(path, encoding="utf-8"))
+    L, t = PT.get(lang, PT["en"]), T.get(lang, T["en"])
+    name = CFG["name"]
+    stars, legends = P.get("stars", []), P.get("legends", [])
+    pn = update_people_news(stars, lang, offline)
+    os.makedirs(os.path.join(base_out, "stars"), exist_ok=True)
+    os.makedirs(os.path.join(base_out, "legends"), exist_ok=True)
+    root0 = "../" * (0 if lang == CFG["langs"][0] else 1)
+    card = lambda p, href, sub, r=root0: (f'<a class="card" href="{href}">' + (f'<img class="mini" src="{r}{p["img"]}" alt="" loading="lazy">' if p.get("img") else avatar(p, True))
+                                         + f'<div><i>{e(sub)}</i><b>{e(p["name"])}</b></div></a>')
+    # index stars
+    grid = "".join(card(p, f'stars/{p["slug"]}.html', f'{p["country"][lang]} · {p["role"][lang]}') for p in stars)
+    body = f'<section class="hero"><h1>{L["stars"]}</h1><p>{L["stars_sub"]}</p></section><div class="grid">{grid}</div>'
+    with open(os.path.join(base_out, "stars.html"), "w", encoding="utf-8") as f:
+        f.write(page(lang, "stars.html", f'{L["stars"]} | {name}', L["stars_sub"], body, "stars.html"))
+    urls.append(CFG["site"] + lang_prefix(lang) + "stars.html")
+    for p in stars:
+        news = pn.get(p["slug"], {}).get("items", [])
+        others = "".join(card(q, f'{q["slug"]}.html', q["country"][lang], root0 + "../") for q in stars if q is not p)
+        keys = "".join(f"<li>{e(k)}</li>" for k in p["keys"][lang])
+        body = (f'<section class="hero"><div class="ph">{avatar(p)}<div><h1>{e(p["name"])}</h1><p>{p["flag"]} {e(p["country"][lang])} · {e(p["role"][lang])}</p></div></div>'
+                f'<ul class="keys">{keys}</ul></section><article class="art"><p>{e(p["bio"][lang])}</p></article>'
+                f'<h2>{L["news"]}</h2>{news_list(news, lang, 25)}<h2>{L["others"]}</h2><div class="grid">{others}</div>'
+                f'<p><a href="../stars.html">{L["allstars"]}</a></p>')
+        rel = f'stars/{p["slug"]}.html'
+        desc = f'{p["name"]} ({p["country"][lang]}) : {p["bio"][lang][:140]}…'
+        with open(os.path.join(base_out, rel), "w", encoding="utf-8") as f:
+            f.write(page(lang, rel, f'{p["name"]} · CAN 2027 · {p["country"][lang]} | {name}', desc, body.replace('href="../stars.html"', 'href="../stars.html"'), "stars.html"))
+        urls.append(CFG["site"] + lang_prefix(lang) + rel)
+    # index légendes, par pays
+    for p in legends:
+        if isinstance(p.get("era"), dict):
+            p = p.update(era=p["era"][lang]) or p
+    by = {}
+    for p in legends:
+        by.setdefault(p["country"][lang], []).append(p)
+    sec = "".join(f'<h2 class="ctry">{grp[0]["flag"]} {e(c)}</h2><div class="grid">'
+                  + "".join(card(p, f'legends/{p["slug"]}.html', p["era"]) for p in grp) + "</div>" for c, grp in by.items())
+    body = f'<section class="hero"><h1>{L["legends"]}</h1><p>{L["legends_sub"]}</p></section>{sec}'
+    with open(os.path.join(base_out, "legends.html"), "w", encoding="utf-8") as f:
+        f.write(page(lang, "legends.html", f'{L["legends"]} | {name}', L["legends_sub"], body, "legends.html"))
+    urls.append(CFG["site"] + lang_prefix(lang) + "legends.html")
+    for p in legends:
+        pal = "".join(f"<li>{e(k)}</li>" for k in p["palmares"][lang])
+        same = [q for q in legends if q is not p and q["country"][lang] == p["country"][lang]] + [q for q in legends if q["country"][lang] != p["country"][lang]]
+        more = "".join(card(q, f'{q["slug"]}.html', q["country"][lang], root0 + "../") for q in same[:6])
+        body = (f'<section class="hero"><div class="ph">{avatar(p)}<div><h1>{e(p["name"])}</h1><p>{p["flag"]} {e(p["country"][lang])} · {e(p["era"])}</p></div></div>{picture(p, root0 + "../", lang)}</section>'
+                f'<article class="art"><h2>{L["why"]}</h2><p>{e(p["why"][lang])}</p><h2>{L["pal"]}</h2><ul class="pal">{pal}</ul></article>'
+                f'<h2>{L["same"]}</h2><div class="grid">{more}</div><p><a href="../legends.html">{L["alllegends"]}</a></p>')
+        rel = f'legends/{p["slug"]}.html'
+        with open(os.path.join(base_out, rel), "w", encoding="utf-8") as f:
+            f.write(page(lang, rel, f'{p["name"]} : légende de la CAN · {p["country"][lang]} | {name}' if lang == "fr" else f'{p["name"]}: AFCON legend · {p["country"][lang]} | {name}',
+                         p["why"][lang][:155], body, "legends.html"))
+        urls.append(CFG["site"] + lang_prefix(lang) + rel)
+
+
+TT = {"fr": {"idx": "Les sélections de la CAN", "idx_sub": "Le surnom de chaque équipe, son histoire et son palmarès dans la compétition, et toute son actu.",
+              "nick": "Pourquoi ce surnom ?", "pal": "Palmarès à la CAN", "titles": "Titres", "finals": "Finales perdues", "none": "Aucun", "hist": "Son histoire dans la compétition",
+              "leg": "Ses légendes", "stars": "Ses stars", "news": "Son actu", "all": "← Toutes les sélections"},
+      "en": {"idx": "AFCON nations", "idx_sub": "Each team's nickname, its history and record in the competition, and all its news.",
+              "nick": "Where does the nickname come from?", "pal": "AFCON record", "titles": "Titles", "finals": "Lost finals", "none": "None", "hist": "Its AFCON story",
+              "leg": "Its legends", "stars": "Its stars", "news": "Latest news", "all": "← All nations"}}
+
+
+def team_pages(lang, urls, base_out, news):
+    path = os.path.join(ROOT, "teams.json")
+    if not os.path.exists(path):
+        return
+    TM = json.load(open(path, encoding="utf-8"))
+    P = json.load(open(os.path.join(ROOT, "people.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "people.json")) else {}
+    L, name = TT.get(lang, TT["en"]), CFG["name"]
+    cmap = {c["k"]: c for c in CFG.get("countries", [])}
+    order = [k for k in CFG.get("country_order", {}).get(lang, list(TM)) if k in TM]
+    os.makedirs(os.path.join(base_out, "pays"), exist_ok=True)
+    cards = []
+    for k in order:
+        c, t = cmap[k], TM[k]
+        cname = c.get(lang, c["en"])
+        nt = len(t["titles"])
+        cards.append(f'<a class="card" href="pays/{k}.html"><div class="av"><i></i><b style="font-size:30px">{c["flag"]}</b></div><div><i>{e(t["nick"][lang])}</i><b>{e(cname)}</b>'
+                     f'<span style="font-size:13px;color:#5b6472">{"🏆" * nt if nt else ""}</span></div></a>')
+        mine = [n for n in news if k in countries_of(n["t"])][:20]
+        ctry_fr = c["fr"]
+        legs = [p for p in P.get("legends", []) if p["flag"] == c["flag"] and p["country"]["fr"] != "Entraîneurs"]
+        stars = [p for p in P.get("stars", []) if p["flag"] == c["flag"]]
+        lk = lambda p, d: f'<a class="card" href="../{d}/{p["slug"]}.html">' + (f'<img class="mini" src="{"../" * (0 if lang == CFG["langs"][0] else 1)}../{p["img"]}" alt="">' if p.get("img") else avatar(p, True)) + f'<div><b>{e(p["name"])}</b></div></a>'
+        titles = ", ".join(str(y) for y in t["titles"]) or L["none"]
+        finals = ", ".join(str(y) for y in t["finals"]) or L["none"]
+        body = (f'<section class="hero"><div class="ph"><div class="av"><b style="font-size:44px">{c["flag"]}</b></div><div><h1>{e(cname)}</h1><p>{e(t["nick"][lang])}</p></div></div>'
+                f'<ul class="keys"><li>🏆 {L["titles"]} : {nt}</li></ul></section>'
+                f'<article class="art"><h2>{L["nick"]}</h2><p>{e(t["nick_why"][lang])}</p>'
+                f'<h2>{L["pal"]}</h2><table><tr><th>{L["titles"]}</th><td>{titles}</td></tr><tr><th>{L["finals"]}</th><td>{finals}</td></tr></table>'
+                f'<h2>{L["hist"]}</h2><p>{e(t["hist"][lang])}</p></article>'
+                + (f'<h2>{L["stars"]}</h2><div class="grid">{"".join(lk(p, "stars") for p in stars)}</div>' if stars else "")
+                + (f'<h2>{L["leg"]}</h2><div class="grid">{"".join(lk(p, "legends") for p in legs)}</div>' if legs else "")
+                + f'<h2>{L["news"]}</h2>{news_list(mine, lang)}<p><a href="../pays.html">{L["all"]}</a></p>')
+        rel = f"pays/{k}.html"
+        title = (f'{cname} à la CAN : surnom ({t["nick"][lang]}), palmarès, histoire | {name}' if lang == "fr"
+                 else f'{cname} at AFCON: nickname ({t["nick"][lang]}), record, history | {name}')
+        with open(os.path.join(base_out, rel), "w", encoding="utf-8") as f:
+            f.write(page(lang, rel, title, f'{t["nick"][lang]} — {t["nick_why"][lang][:120]}', body, "pays.html"))
+        urls.append(CFG["site"] + lang_prefix(lang) + rel)
+    body = f'<section class="hero"><h1>{L["idx"]}</h1><p>{L["idx_sub"]}</p></section><div class="grid">{"".join(cards)}</div>'
+    with open(os.path.join(base_out, "pays.html"), "w", encoding="utf-8") as f:
+        f.write(page(lang, "pays.html", f'{L["idx"]} | {name}', L["idx_sub"], body, "pays.html"))
+    urls.append(CFG["site"] + lang_prefix(lang) + "pays.html")
+
+
+def share_bar(url, title, lang):
+    import urllib.parse as up_
+    t = re.sub(r"\s*\|.*$", "", title)
+    return (f'<p class="share"><a href="https://wa.me/?text={up_.quote(t + " " + url)}" target="_blank" rel="noopener">💬 {ui(lang)["share"]}</a></p>')
+
+
+def site_js(sub, lang, up):
+    """Recherche instantanée (fiches + actus), heure relative, appli installable."""
+    U = ui(lang)
+    return ("<script>(function(){var q=document.getElementById('q'),sg=document.getElementById('sug'),ix=null,base='" + sub + "';"
+            "function n(s){return(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')}"
+            "function load(){if(ix)return;ix=[];fetch(base+'search.json').then(function(r){return r.json()}).then(function(d){ix=d;go()}).catch(function(){})}"
+            "function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]})}"
+            "function go(){var v=n(q.value).trim();if(v.length<2||!ix||!ix.p){sg.hidden=true;return}var w=v.split(/\\s+/);"
+            "function ok(t){t=n(t);return w.every(function(x){return t.indexOf(x)>=0})}"
+            "var p=ix.p.filter(function(x){return ok(x.t)}).slice(0,6),a=ix.n.filter(function(x){return ok(x.t)}).slice(0,8),h='';"
+            "if(p.length)h+='<div class=h>" + U["pages"] + "</div>'+p.map(function(x){return '<a href=\"'+base+x.u+'\"><b>'+esc(x.t)+'</b><span>'+esc(x.k)+'</span></a>'}).join('');"
+            "if(a.length)h+='<div class=h>" + U["news"] + "</div>'+a.map(function(x){return '<a href=\"'+esc(x.u)+'\" target=_blank rel=noopener><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></a>'}).join('');"
+            "sg.innerHTML=h||'<div class=h>" + U["none"] + "</div>';sg.hidden=false}"
+            "q.addEventListener('focus',load);q.addEventListener('input',function(){load();go()});"
+            "q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var f=sg.querySelector('a');if(f)f.click()}if(ev.key==='Escape'){sg.hidden=true;q.blur()}});"
+            "document.addEventListener('click',function(ev){if(!ev.target.closest('.srch'))sg.hidden=true});"
+            "var ago=" + json.dumps(U["ago"], ensure_ascii=False) + ";document.querySelectorAll('[data-upd]').forEach(function(el){var m=Math.round((Date.now()-new Date(el.dataset.upd))/60000);"
+            "el.textContent=m<1?ago[0]:m<60?ago[1].replace('{}',m):ago[2].replace('{}',Math.round(m/60))});"
+            "if('serviceWorker'in navigator)navigator.serviceWorker.register('" + up + "sw.js').catch(function(){});var dp=null;"
+            "window.addEventListener('beforeinstallprompt',function(ev){ev.preventDefault();dp=ev;document.querySelectorAll('[data-install]').forEach(function(b){b.hidden=false})});"
+            "document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-install]');if(b&&dp){dp.prompt();dp=null;b.hidden=true}})})()</script>")
+
+
+ENT_SKIP = {"can", "afcon", "caf", "coupe", "afrique", "africa", "cup", "nations", "football", "foot", "the", "les", "des", "une", "pour", "avec", "apres",
+            "after", "with", "from", "dans", "sur", "elim", "qualifs", "qualification", "qualifications", "qualifiers", "eliminatoires", "groupe", "group",
+            "pamoja", "totalenergies", "match", "journee", "officiel", "video", "live", "news", "sport", "sports", "tennis", "atp", "wta", "open", "tour"}
+
+
+def entities(title):
+    """Mots propres d'un titre (majuscule, 4 lettres et plus), hors mots génériques."""
+    out = set()
+    for w in re.findall(r"\b[A-ZÀ-Ý][\wÀ-ÿ'’-]{3,}", title):
+        k = norm(w).strip("'’-")
+        if k not in ENT_SKIP and len(k) >= 4:
+            out.add(k)
+    return out
+
+
+def headline(news, hours=36, need=3):
+    """Le sujet le plus repris par des médias différents ces dernières heures (comme « À la une » sur XibaarFoot)."""
+    recent = [n for n in news if dt.datetime.fromisoformat(n["d"]) >= NOW - dt.timedelta(hours=hours)]
+    srcs = {}
+    for n in recent:
+        for k in entities(n["t"]):
+            srcs.setdefault(k, set()).add(n["s"])
+    if not srcs:
+        return None, 0
+    best = max(srcs, key=lambda k: len(srcs[k]))
+    if len(srcs[best]) < need:
+        return None, 0
+    hits = [n for n in recent if best in entities(n["t"])]
+    pick = sorted(hits, key=lambda n: (len(n["t"]) > 100, -dt.datetime.fromisoformat(n["d"]).timestamp()))[0]
+    return pick, len(srcs[best])
+
+
+def une_card(news, lang):
+    n, k = headline(news)
+    if not n:
+        return ""
+    U = ui(lang)
+    d = dt.datetime.fromisoformat(n["d"]).astimezone(tz())
+    return (f'<a class="une" href="{e(n["u"])}" target="_blank" rel="noopener"><span class="kick"><i></i>{U["une"]}</span>'
+            f'<span class="un">{k} {U["media"]}</span><span class="ut">{e(n["t"])}</span><span class="ub">{e(n["s"])} · {d:%H:%M}</span></a>')
+
+
+def pwa_files():
+    m = {"name": CFG["name"], "short_name": CFG["name"], "lang": CFG["langs"][0], "start_url": "/?src=app", "scope": "/", "display": "standalone",
+         "background_color": CFG["colors"]["bg"], "theme_color": CFG["colors"]["bg"],
+         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+    with open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8") as f:
+        json.dump(m, f, ensure_ascii=False)
+    with open(os.path.join(OUT, "sw.js"), "w") as f:
+        f.write("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});\n")
 
 
 def build(offline=False):
@@ -265,13 +578,26 @@ def build(offline=False):
         os.makedirs(base_out, exist_ok=True)
         cats = [c["n"] for c in CFG.get("cats", {}).get(lang, [])]
         present = [c for c in cats if any(n.get("c") == c for n in news)]
-        tabs = (f'<div class="tabs"><button class="on" data-c="">{L["all"]}</button>'
-                + "".join(f'<button data-c="{e(c)}">{e(c)}</button>' for c in present) + "</div>") if present else ""
+        tabs = (f'<div class="tabs" data-f="c"><button class="on" data-v="">{L["all"]}</button>'
+                + "".join(f'<button data-v="{e(c)}">{e(c)}</button>' for c in present) + "</div>") if present else ""
+        cnt = {}
+        for n in news:
+            for k in countries_of(n["t"]):
+                cnt[k] = cnt.get(k, 0) + 1
+        cmap = {c["k"]: c for c in CFG.get("countries", [])}
+        order = [k for k in CFG.get("country_order", {}).get(lang, cmap) if cnt.get(k)]
+        if order:
+            lab = {"fr": "Tous les pays", "en": "All countries", "es": "Todos"}.get(lang, "All")
+            tabs += (f'<div class="tabs ctab" data-f="k"><button class="on" data-v="">🌍 {lab}</button>'
+                     + "".join(f'<button data-v="{k}" data-n="{cmap[k]["flag"]} {e(cmap[k].get(lang, cmap[k]["en"]))}">{cmap[k]["flag"]} {e(cmap[k].get(lang, cmap[k]["en"]))} <small>{cnt[k]}</small></button>' for k in order) + "</div>")
+            see = {"fr": "Voir la fiche", "en": "See the team page", "es": "Ver la ficha"}.get(lang, "See")
+            tabs += f'<a class="pfiche" id="pfiche" href="#" hidden data-l="{see}"></a>'
         facts = "".join(f'<div><b>{e(k)}</b><span>{v}</span></div>' for k, v in H.get("facts", []))
         body = (f'<section class="hero"><h1>{e(H["h1"])}</h1><p>{e(H["sub"])}</p>{countdown(lang)}</section>'
                 + (f'<div class="facts">{facts}</div>' if facts else "")
                 + H.get("extra_html", "")
-                + f'<h2>{L["latest"]}</h2><p class="meta">{len(news)} {L["articles"]} · {L["updated"]} {NOW.astimezone(tz()):%H:%M}</p>{tabs}'
+                + une_card(news, lang)
+                + f'<h2>{L["latest"]}</h2><p class="meta">{len(news)} {L["articles"]} · {L["updated"]} <span data-upd="{NOW.isoformat()}">{NOW.astimezone(tz()):%H:%M}</span></p>{tabs}'
                 + news_list(news, lang, 250) + f'<p class="meta" style="margin-top:14px">{L["src"]}</p>' + tabs_js())
         with open(os.path.join(base_out, "index.html"), "w", encoding="utf-8") as f:
             f.write(page(lang, "index.html", H["title"], H["desc"], body, "index.html"))
@@ -286,6 +612,10 @@ def build(offline=False):
             with open(os.path.join(base_out, fn), "w", encoding="utf-8") as f:
                 f.write(page(lang, fn, title, desc, body, fn))
             urls.append(CFG["site"] + lang_prefix(lang) + fn)
+        people_pages(lang, offline, urls, base_out)
+        team_pages(lang, urls, base_out, news)
+        with open(os.path.join(base_out, "search.json"), "w", encoding="utf-8") as f:
+            json.dump({"p": sorted(SEARCH.get(lang, []), key=lambda x: x["r"]), "n": [{"t": n["t"], "u": n["u"], "s": n["s"]} for n in news[:400]]}, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + "".join(f"<url><loc>{u}</loc><lastmod>{NOW.date().isoformat()}</lastmod></url>\n" for u in urls) + "</urlset>\n")
@@ -295,6 +625,7 @@ def build(offline=False):
         with open(os.path.join(OUT, "CNAME"), "w") as f:
             f.write(CFG["cname"] + "\n")
     open(os.path.join(OUT, ".nojekyll"), "w").close()
+    pwa_files()
     print(f"OK : {len(urls)} pages")
 
 
