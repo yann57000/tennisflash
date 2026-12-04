@@ -181,7 +181,7 @@ def parse_infobox(raw):
 def parse_top10(raw):
     """page « X career statistics » : bilan contre les joueurs passés par le top 10."""
     h = _clean(raw)
-    m = re.search(r'id="[^"]*(?:[Tt]op_10|[Tt]op-10|[Tt]op_ten)[^"]*"', h)
+    m = re.search(r'id="(?:Record|Head)[^"]*(?:[Tt]op[_-]?10|[Tt]op_ten)[^"]*"', h)
     if not m:
         return []
     out = []
@@ -197,7 +197,7 @@ def parse_top10(raw):
     return out
 
 
-def update_players(data_dir, Q, offline, per_run=30):
+def update_players(data_dir, Q, offline, per_run=45):
     path = os.path.join(data_dir, "players.json")
     try:
         cur = json.load(open(path, encoding="utf-8"))
@@ -217,11 +217,8 @@ def update_players(data_dir, Q, offline, per_run=30):
             raw = _get(w)
             if w.endswith("_career_statistics"):
                 cur[w] = {"ts": now.isoformat(), "h2h": parse_top10(raw) or cur.get(w, {}).get("h2h", [])}
-                if not cur[w]["h2h"] and w in ("Jannik_Sinner_career_statistics", "Iga_Świątek_career_statistics"):   # DEBUG temporaire
-                    os.makedirs(os.path.join(data_dir, "raw"), exist_ok=True)
-                    open(os.path.join(data_dir, "raw", w[:12] + ".html"), "w", encoding="utf-8").write(raw)
             else:
-                cur[w] = {"ts": now.isoformat(), "ib": parse_infobox(raw) or cur.get(w, {}).get("ib", {})}
+                cur[w] = {"ts": now.isoformat(), "ib": parse_infobox(raw) or cur.get(w, {}).get("ib", {}), "h2h": parse_top10(raw)}
         except Exception as ex:
             cur[w] = {"ts": now.isoformat(), "ib": cur.get(w, {}).get("ib", {}), "err": str(ex)[:80]}
     with open(path, "w", encoding="utf-8") as f:
@@ -624,7 +621,7 @@ def _pairs(PL, players):
     by = {p["n"]: p for p in players}
     seen, out = set(), []
     for p in players:
-        for h in (PL.get(p.get("w", "") + "_career_statistics") or {}).get("h2h", []):
+        for h in ((PL.get(p.get("w", "") + "_career_statistics") or {}).get("h2h") or (PL.get(p.get("w", "")) or {}).get("h2h") or []):
             q = by.get(h["n"])
             if not q or q["t"] != p["t"] or frozenset((p["n"], q["n"])) in seen:
                 continue
@@ -704,7 +701,7 @@ def player_pages(E, lang, urls, base_out, news, Q):
             avis = (f'<h2>{L["avis"]}</h2><article class="art"><h3>{L["style"]}</h3><p>{_e(tx["style"])}</p>{rbars(ed.get("s", {}))}<p class="meta">{L["rate"]}</p>'
                     f'<h3>✅ {L["plus"]}</h3><ul class="pm">' + "".join(f"<li>{_e(x)}</li>" for x in tx["plus"]) + "</ul>"
                     f'<h3>⚠️ {L["minus"]}</h3><ul class="pm">' + "".join(f"<li>{_e(x)}</li>" for x in tx["minus"]) + "</ul></article>")
-        hh = sorted((PL.get(p.get("w", "") + "_career_statistics") or {}).get("h2h", []), key=lambda h: -(h["w"] + h["l"]))
+        hh = sorted(((PL.get(p.get("w", "") + "_career_statistics") or {}).get("h2h") or (PL.get(p.get("w", "")) or {}).get("h2h") or []), key=lambda h: -(h["w"] + h["l"]))
         hh = sorted(hh, key=lambda h: h["n"] not in by_name)[:14]
         h2h = ""
         if hh:
