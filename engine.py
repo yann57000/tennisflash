@@ -820,6 +820,7 @@ def quals_pages(lang, urls, base_out):
 
 OFFLINE = False
 QDATA = {}
+MAIN_NEWS = []
 EXT = None          # module propre au site (CFG["ext"]), ex. tour.py pour le tennis
 
 
@@ -844,6 +845,8 @@ def build(offline=False):
     urls = []
     for lang in CFG["langs"]:
         news = update_news(lang, offline)
+        if lang == CFG.get("social", {}).get("lang", CFG["langs"][0]):
+            MAIN_NEWS[:] = news
         L = T.get(lang, T["en"])
         H = CFG["home"][lang]
         base_out = os.path.join(OUT, lang_prefix(lang))
@@ -910,6 +913,13 @@ def build(offline=False):
             f.write(CFG["cname"] + "\n")
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     pwa_files()
+    if CFG.get("social") and not offline:
+        try:
+            sys.path.insert(0, ROOT)
+            import social
+            social.prepare(sys.modules[__name__], MAIN_NEWS)
+        except Exception as ex:
+            print("   social :", ex)
     print(f"OK : {len(urls)} pages")
 
 

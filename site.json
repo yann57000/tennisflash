@@ -374,5 +374,75 @@
    "q": "Buscar un jugador, una leyenda, una noticia…"
   }
  },
- "ext": "tour"
+ "ext": "tour",
+ "social": {
+  "lang": "fr",
+  "tags": "#tennis #ATP #WTA #RolandGarros #Wimbledon #USOpen #AustralianOpen #Sinner #Alcaraz #Sabalenka #Djokovic",
+  "pages": {
+   "polemique": [
+    "polemiques.html",
+    "POLÉMIQUE",
+    "Scandale ou exagération ? Ton avis 👇",
+    "⚠️"
+   ],
+   "raquette": [
+    "raquettes-cassees.html",
+    "RAQUETTE CASSÉE",
+    "Pétage de plomb ou geste humain ? 👇",
+    "💥"
+   ],
+   "hotshot": [
+    "best-points.html",
+    "POINT DE LÉGENDE",
+    "Le plus beau point de l'histoire ? Propose le tien 👇",
+    "🔥"
+   ]
+  },
+  "plan": {
+   "matin": {
+    "weekday": {
+     "0": "rk_atp",
+     "1": "rk_wta"
+    },
+    "rotate": [
+     "savez_legend",
+     "legende",
+     "note",
+     "polemique",
+     "raquette",
+     "legende",
+     "note"
+    ]
+   },
+   "midi": {
+    "first": [
+     "vainqueur",
+     "semaine"
+    ],
+    "rotate": [
+     "duel",
+     "hotshot",
+     "note",
+     "raquette",
+     "duel",
+     "polemique"
+    ]
+   },
+   "soir": {
+    "first": [
+     "une"
+    ],
+    "rotate": [
+     "legende",
+     "duel",
+     "note",
+     "savez_legend",
+     "polemique",
+     "hotshot"
+    ]
+   }
+  },
+  "q_legende": "Dans ton top 5 de l'histoire ? Réponds OUI ou NON 👇",
+  "q_duel": "Qui est le plus grand ? Commente 1 ou 2 👇"
+ }
 }

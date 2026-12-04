@@ -24,8 +24,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Outils d'images (images de partage)
-        run: pip install -q pillow || true
+      - name: Outils d'images et de vidéo (images de partage, publications réseaux)
+        run: |
+          pip install -q pillow || true
+          H=$(date -u +%H)
+          case "$H" in 07|08|09|10|12|13|14|18|19|20|21) command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null || true;; esac
       - name: Lire l'actu et générer le site
         run: python engine.py
       - name: Prévenir Bing / IndexNow
@@ -48,3 +51,30 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  social:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Publier sur Facebook et Instagram (3 créneaux par jour)
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          sleep 45
+          timeout 600 python social.py || true
+      - name: Garder la trace des publications
+        run: |
+          git config user.name "social-bot"
+          git config user.email "social-bot@users.noreply.github.com"
+          git add data/social.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Publication réseaux [skip ci]"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase -X theirs origin main || git rebase --abort; sleep 3; done
