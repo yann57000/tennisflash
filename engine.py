@@ -820,11 +820,20 @@ def quals_pages(lang, urls, base_out):
 
 OFFLINE = False
 QDATA = {}
+EXT = None          # module propre au site (CFG["ext"]), ex. tour.py pour le tennis
+
+
+def _load_ext():
+    global EXT
+    if CFG.get("ext"):
+        sys.path.insert(0, ROOT)
+        EXT = __import__(CFG["ext"])
 
 
 def build(offline=False):
     global OFFLINE
     OFFLINE = offline
+    _load_ext()
     import shutil
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -859,6 +868,7 @@ def build(offline=False):
         body = (f'<section class="hero"><h1>{e(H["h1"])}</h1><p>{e(H["sub"])}</p>{countdown(lang)}</section>'
                 + (f'<div class="facts">{facts}</div>' if facts else "")
                 + H.get("extra_html", "")
+                + (EXT.home(sys.modules[__name__], lang) if EXT else "")
                 + une_card(news, lang)
                 + f'<h2>{L["latest"]}</h2><p class="meta">{len(news)} {L["articles"]} · {L["updated"]} <span data-upd="{NOW.isoformat()}">{NOW.astimezone(tz()):%H:%M}</span></p>{tabs}'
                 + news_list(news, lang, 250) + f'<p class="meta" style="margin-top:14px">{L["src"]}</p>' + tabs_js())
@@ -880,6 +890,8 @@ def build(offline=False):
         QDATA[lang] = quals_pages(lang, urls, base_out)
         people_pages(lang, offline, urls, base_out)
         team_pages(lang, urls, base_out, news)
+        if EXT:
+            EXT.pages(sys.modules[__name__], lang, urls, base_out)
         with open(os.path.join(base_out, "search.json"), "w", encoding="utf-8") as f:
             json.dump({"p": sorted(SEARCH.get(lang, []), key=lambda x: x["r"]), "n": [{"t": n["t"], "u": n["u"], "s": n["s"]} for n in news[:400]]}, f, ensure_ascii=False, separators=(",", ":"))
     def alt_urls(u):

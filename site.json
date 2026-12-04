@@ -193,6 +193,14 @@
     "label": "Actu"
    },
    {
+    "href": "calendrier.html",
+    "label": "Calendrier"
+   },
+   {
+    "href": "classement-atp.html",
+    "label": "Classements"
+   },
+   {
     "href": "legends.html",
     "label": "Légendes"
    },
@@ -219,6 +227,14 @@
     "label": "News"
    },
    {
+    "href": "calendrier.html",
+    "label": "Calendar"
+   },
+   {
+    "href": "classement-atp.html",
+    "label": "Rankings"
+   },
+   {
     "href": "legends.html",
     "label": "Legends"
    },
@@ -243,6 +259,14 @@
    {
     "href": "index.html",
     "label": "Noticias"
+   },
+   {
+    "href": "calendrier.html",
+    "label": "Calendario"
+   },
+   {
+    "href": "classement-atp.html",
+    "label": "Rankings"
    },
    {
     "href": "legends.html",
@@ -337,5 +361,6 @@
   "es": {
    "q": "Buscar un jugador, una leyenda, una noticia…"
   }
- }
+ },
+ "ext": "tour"
 }
