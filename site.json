@@ -1,0 +1,39 @@
+{
+ "name": "TennisLive",
+ "site": "https://yann57000.github.io/tennis/",
+ "langs": ["fr", "en", "es"],
+ "utc_offset_h": 0,
+ "keep_days": 14,
+ "max_items": 600,
+ "logo_html": "Tennis<span>Live</span>",
+ "colors": {"bg": "#123d2a", "bg2": "#2e7d4f", "accent": "#d7f64a", "link": "#1f6b3f", "page": "#f4f6f3"},
+ "queries": {
+  "fr": [{"q": "tennis ATP", "cat": "ATP"}, {"q": "tennis WTA", "cat": "WTA"}, {"q": "tennis tournoi"}, {"q": "Coupe Davis tennis"}, {"q": "tennis français"}],
+  "en": [{"q": "ATP tennis", "cat": "ATP"}, {"q": "WTA tennis", "cat": "WTA"}, {"q": "tennis tournament"}, {"q": "Davis Cup tennis"}, {"q": "Grand Slam tennis"}],
+  "es": [{"q": "tenis ATP", "cat": "ATP"}, {"q": "tenis WTA", "cat": "WTA"}, {"q": "tenis torneo"}, {"q": "Copa Davis tenis"}, {"q": "tenis Alcaraz"}]
+ },
+ "block": ["tennis de table", "table tennis", "tenis de mesa", "padel", "pádel"],
+ "cats": {
+  "fr": [{"n": "WTA", "w": ["wta", "sabalenka", "swiatek", "gauff", "rybakina"]}, {"n": "ATP", "w": ["atp", "alcaraz", "sinner", "djokovic", "zverev", "medvedev"]}, {"n": "Grand Chelem", "w": ["roland", "wimbledon", "us open", "open d'australie", "grand chelem"]}],
+  "en": [{"n": "WTA", "w": ["wta", "sabalenka", "swiatek", "gauff", "rybakina"]}, {"n": "ATP", "w": ["atp", "alcaraz", "sinner", "djokovic", "zverev", "medvedev"]}, {"n": "Grand Slam", "w": ["roland", "french open", "wimbledon", "us open", "australian open", "grand slam"]}],
+  "es": [{"n": "WTA", "w": ["wta", "sabalenka", "swiatek", "gauff", "rybakina"]}, {"n": "ATP", "w": ["atp", "alcaraz", "sinner", "djokovic", "zverev", "medvedev"]}, {"n": "Grand Slam", "w": ["roland", "wimbledon", "us open", "abierto de australia", "grand slam"]}]
+ },
+ "nav": {
+  "fr": [{"href": "index.html", "label": "Actu"}, {"href": "grand-slams.html", "label": "Grands Chelems"}],
+  "en": [{"href": "index.html", "label": "News"}, {"href": "grand-slams.html", "label": "Grand Slams"}],
+  "es": [{"href": "index.html", "label": "Noticias"}, {"href": "grand-slams.html", "label": "Grand Slams"}]
+ },
+ "home": {
+  "fr": {"title": "Actu tennis en direct : ATP, WTA, Grands Chelems | TennisLive", "desc": "Toute l'actu du tennis au même endroit : ATP, WTA, Grands Chelems, Coupe Davis. Mise à jour automatique toutes les 20 minutes.",
+         "h1": "Toute l'actu du tennis", "sub": "ATP, WTA, Grands Chelems : les titres de tous les médias, mis à jour en continu."},
+  "en": {"title": "Live tennis news: ATP, WTA, Grand Slams | TennisLive", "desc": "All the tennis news in one place: ATP, WTA, Grand Slams, Davis Cup. Updated automatically every 20 minutes.",
+         "h1": "All the tennis news", "sub": "ATP, WTA, Grand Slams: headlines from every outlet, updated around the clock."},
+  "es": {"title": "Noticias de tenis en directo: ATP, WTA, Grand Slams | TennisLive", "desc": "Todas las noticias del tenis en un solo lugar: ATP, WTA, Grand Slams, Copa Davis. Actualizado automáticamente cada 20 minutos.",
+         "h1": "Todas las noticias del tenis", "sub": "ATP, WTA, Grand Slams: titulares de todos los medios, actualizados sin parar."}
+ },
+ "footer": {
+  "fr": "TennisLive · titres repris des médias, chaque article renvoie vers son site d'origine.",
+  "en": "TennisLive · headlines from the media, each article links to its original site.",
+  "es": "TennisLive · titulares de los medios, cada artículo enlaza a su sitio original."
+ }
+}
