@@ -217,6 +217,9 @@ def update_players(data_dir, Q, offline, per_run=30):
             raw = _get(w)
             if w.endswith("_career_statistics"):
                 cur[w] = {"ts": now.isoformat(), "h2h": parse_top10(raw) or cur.get(w, {}).get("h2h", [])}
+                if not cur[w]["h2h"] and w in ("Jannik_Sinner_career_statistics", "Iga_Świątek_career_statistics"):   # DEBUG temporaire
+                    os.makedirs(os.path.join(data_dir, "raw"), exist_ok=True)
+                    open(os.path.join(data_dir, "raw", w[:12] + ".html"), "w", encoding="utf-8").write(raw)
             else:
                 cur[w] = {"ts": now.isoformat(), "ib": parse_infobox(raw) or cur.get(w, {}).get("ib", {})}
         except Exception as ex:
