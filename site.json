@@ -1,12 +1,12 @@
 {
- "name": "TennisWorld",
- "site": "https://tennisworld.live/",
- "cname": "tennisworld.live",
+ "name": "TennisTour",
+ "site": "https://tennistour.live/",
+ "cname": "tennistour.live",
  "langs": ["fr", "en", "es"],
  "utc_offset_h": 0,
  "keep_days": 14,
  "max_items": 600,
- "logo_html": "Tennis<span>World</span>",
+ "logo_html": "Tennis<span>Tour</span>",
  "colors": {"bg": "#123d2a", "bg2": "#2e7d4f", "accent": "#d7f64a", "link": "#1f6b3f", "page": "#f4f6f3"},
  "queries": {
   "fr": [{"q": "tennis ATP", "cat": "ATP"}, {"q": "tennis WTA", "cat": "WTA"}, {"q": "tennis tournoi"}, {"q": "Coupe Davis tennis"}, {"q": "tennis français"}],
@@ -25,16 +25,16 @@
   "es": [{"href": "index.html", "label": "Noticias"}, {"href": "grand-slams.html", "label": "Grand Slams"}]
  },
  "home": {
-  "fr": {"title": "Actu tennis en direct : ATP, WTA, Grands Chelems | TennisWorld", "desc": "Toute l'actu du tennis au même endroit : ATP, WTA, Grands Chelems, Coupe Davis. Mise à jour automatique toutes les 20 minutes.",
+  "fr": {"title": "Actu tennis en direct : ATP, WTA, Grands Chelems | TennisTour", "desc": "Toute l'actu du tennis au même endroit : ATP, WTA, Grands Chelems, Coupe Davis. Mise à jour automatique toutes les 20 minutes.",
          "h1": "Toute l'actu du tennis", "sub": "ATP, WTA, Grands Chelems : les titres de tous les médias, mis à jour en continu."},
-  "en": {"title": "Live tennis news: ATP, WTA, Grand Slams | TennisWorld", "desc": "All the tennis news in one place: ATP, WTA, Grand Slams, Davis Cup. Updated automatically every 20 minutes.",
+  "en": {"title": "Live tennis news: ATP, WTA, Grand Slams | TennisTour", "desc": "All the tennis news in one place: ATP, WTA, Grand Slams, Davis Cup. Updated automatically every 20 minutes.",
          "h1": "All the tennis news", "sub": "ATP, WTA, Grand Slams: headlines from every outlet, updated around the clock."},
-  "es": {"title": "Noticias de tenis en directo: ATP, WTA, Grand Slams | TennisWorld", "desc": "Todas las noticias del tenis en un solo lugar: ATP, WTA, Grand Slams, Copa Davis. Actualizado automáticamente cada 20 minutos.",
+  "es": {"title": "Noticias de tenis en directo: ATP, WTA, Grand Slams | TennisTour", "desc": "Todas las noticias del tenis en un solo lugar: ATP, WTA, Grand Slams, Copa Davis. Actualizado automáticamente cada 20 minutos.",
          "h1": "Todas las noticias del tenis", "sub": "ATP, WTA, Grand Slams: titulares de todos los medios, actualizados sin parar."}
  },
  "footer": {
-  "fr": "TennisWorld · titres repris des médias, chaque article renvoie vers son site d'origine.",
-  "en": "TennisWorld · headlines from the media, each article links to its original site.",
-  "es": "TennisWorld · titulares de los medios, cada artículo enlaza a su sitio original."
+  "fr": "TennisTour · titres repris des médias, chaque article renvoie vers son site d'origine.",
+  "en": "TennisTour · headlines from the media, each article links to its original site.",
+  "es": "TennisTour · titulares de los medios, cada artículo enlaza a su sitio original."
  }
 }
