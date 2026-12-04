@@ -553,8 +553,34 @@ def _ib(ib, label, sec=""):
     for k, v in ib.items():
         s_, l_ = k.split("|", 1)
         if l_.lower() == label.lower() and (not sec or sec.lower() in s_.lower()):
-            return v
+            v = re.sub(r"\(\s+", "(", re.sub(r"\s+([,)])", r"\1", v))
+            return v.replace(" .com", ".com")
     return ""
+
+
+CN = {"Italy": ("Italie", "Italia"), "Spain": ("Espagne", "España"), "Germany": ("Allemagne", "Alemania"), "United States": ("États-Unis", "Estados Unidos"),
+      "France": ("France", "Francia"), "Australia": ("Australie", "Australia"), "Serbia": ("Serbie", "Serbia"), "Czech Republic": ("Tchéquie", "Chequia"),
+      "Canada": ("Canada", "Canadá"), "Norway": ("Norvège", "Noruega"), "Argentina": ("Argentine", "Argentina"), "Kazakhstan": ("Kazakhstan", "Kazajistán"),
+      "Ukraine": ("Ukraine", "Ucrania"), "Poland": ("Pologne", "Polonia"), "Belgium": ("Belgique", "Bélgica"), "Philippines": ("Philippines", "Filipinas"),
+      "Romania": ("Roumanie", "Rumanía"), "Japan": ("Japon", "Japón"), "Switzerland": ("Suisse", "Suiza"), "Russia": ("Russie", "Rusia"),
+      "Belarus": ("Biélorussie", "Bielorrusia"), "Great Britain": ("Grande-Bretagne", "Gran Bretaña"), "United Kingdom": ("Royaume-Uni", "Reino Unido"),
+      "Greece": ("Grèce", "Grecia"), "Denmark": ("Danemark", "Dinamarca"), "Netherlands": ("Pays-Bas", "Países Bajos"), "Brazil": ("Brésil", "Brasil"),
+      "China": ("Chine", "China"), "Croatia": ("Croatie", "Croacia"), "Monaco": ("Monaco", "Mónaco"), "Chile": ("Chili", "Chile"), "Portugal": ("Portugal", "Portugal")}
+MFULL = "January February March April May June July August September October November December".split()
+
+
+def _loc(v, lang):
+    """traduit pays et mois anglais dans un texte de l'infobox."""
+    if lang == "en" or not v:
+        return v
+    k = 0 if lang == "fr" else 1
+    for en, tr in CN.items():
+        v = re.sub(r"\b" + re.escape(en) + r"\b", tr[k], v)
+    mf = TX[lang]["mf"].split()
+    for i, m in enumerate(MFULL):
+        v = re.sub(r"\b" + m + r"\b", mf[i].lower(), v)
+    v = v.replace("–present", "–" + ("aujourd'hui" if lang == "fr" else "hoy"))
+    return re.sub(r"\bNo\. ?(\d+)", (r"N°\1" if lang == "fr" else r"N.º \1"), v)
 
 
 def _gs(v, L):
@@ -633,20 +659,20 @@ def player_pages(E, lang, urls, base_out, news, Q):
         ib = (PL.get(p.get("w")) or {}).get("ib") or {}
         ed = ED.get(p["n"]) or {}
         tx = ed.get(lang) or ed.get("en") or {}
-        country = _ib(ib, "Country (sports)") or ""
+        country = _loc(_ib(ib, "Country (sports)"), lang) or ""
         born = _ib(ib, "Born")
         age = re.search(r"age\s*(\d+)", born)
-        place = born.split(")")[-1].strip(" ;,") if ")" in born else ""
+        place = _loc(born.split(")")[-1].strip(" ;,"), lang) if ")" in born else ""
         height = re.search(r"(\d[.,]\d{2})\s*m", _ib(ib, "Height"))
         rows = [(L["born"], (L["age"].format(a=age.group(1)) if age else "") + (f" · {place}" if place else "")),
                 (L["height"], height.group(1).replace(".", ",") + " m" if height and lang != "en" else (height.group(1) + " m" if height else "")),
-                (L["plays"], _plays(_ib(ib, "Plays"), L)), (L["coach"], _ib(ib, "Coach").replace(" ; ", ", ")),
-                (L["pro"], _ib(ib, "Turned pro")), (L["money"], _ib(ib, "Prize money").split(" ; ")[0])]
+                (L["plays"], _plays(_ib(ib, "Plays"), L)), (L["coach"], _loc(_ib(ib, "Coach").replace(" ; ", ", "), lang)),
+                (L["pro"], _ib(ib, "Turned pro")), (L["money"], (re.search(r"US\s*\$\s*[\d,]+", _ib(ib, "Prize money")) or re.search(r".*", "")).group(0).replace(" ", ""))]
         idt = "".join(f"<tr><th>{k}</th><td>{_e(v)}</td></tr>" for k, v in rows if v)
         pal_rows = [(L["titles"], _ib(ib, "Career titles", "singles") or _ib(ib, "Career titles")),
                     (L["best"], _ib(ib, "Highest ranking", "singles") or _ib(ib, "Highest ranking")),
                     (L["record"], _ib(ib, "Career record", "singles") or _ib(ib, "Career record"))]
-        pal = "".join(f"<tr><th>{k}</th><td>{_e(v.split(' ; ')[0])}</td></tr>" for k, v in pal_rows if v)
+        pal = "".join(f"<tr><th>{k}</th><td>{_e(_loc(v.split(' ; ')[0], lang))}</td></tr>" for k, v in pal_rows if v)
         gs = ""
         for t_ in ("Australian Open", "French Open", "Wimbledon", "US Open", "Tour Finals", "WTA Finals", "Olympic Games"):
             v = _ib(ib, t_, "singles") or ("" if t_ in ("Tour Finals", "WTA Finals", "Olympic Games") else _ib(ib, t_))
