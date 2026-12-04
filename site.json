@@ -1,6 +1,7 @@
 {
  "name": "TennisLive",
- "site": "https://yann57000.github.io/tennis/",
+ "site": "https://tennislive.now/",
+ "cname": "tennislive.now",
  "langs": ["fr", "en", "es"],
  "utc_offset_h": 0,
  "keep_days": 14,
