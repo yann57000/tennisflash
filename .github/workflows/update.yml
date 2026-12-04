@@ -28,6 +28,8 @@ jobs:
         run: pip install -q pillow || true
       - name: Lire l'actu et générer le site
         run: python engine.py
+      - name: Prévenir Bing / IndexNow
+        run: python indexnow.py _site tennisflash.live d87f50a77e97fc871020627ae4c2bc3b || true
       - name: Garder l'historique des articles
         run: |
           git config user.name "tennis-bot"

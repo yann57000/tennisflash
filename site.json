@@ -323,9 +323,9 @@
   }
  },
  "footer": {
-  "fr": "TennisFlash · titres repris des médias, chaque article renvoie vers son site d'origine.",
-  "en": "TennisFlash · headlines from the media, each article links to its original site.",
-  "es": "TennisFlash · titulares de los medios, cada artículo enlaza a su sitio original."
+  "fr": "TennisFlash · titres repris des médias, chaque article renvoie vers son site d'origine. · Nos autres sites : <a href=\"https://canfoot.live/\">CanFoot</a> (CAN 2027) · <a href=\"https://xibaarfoot.live/\">XibaarFoot</a> (foot sénégalais)",
+  "en": "TennisFlash · headlines from the media, each article links to its original site. · Our other sites: <a href=\"https://canfoot.live/en/\">CanFoot</a> (AFCON 2027) · <a href=\"https://xibaarfoot.live/\">XibaarFoot</a>",
+  "es": "TennisFlash · titulares de los medios, cada artículo enlaza a su sitio original. · Otros sitios: <a href=\"https://canfoot.live/en/\">CanFoot</a> (Copa África 2027) · <a href=\"https://xibaarfoot.live/\">XibaarFoot</a>"
  },
  "logo_txt": [
   "Tennis",
