@@ -259,6 +259,9 @@ def page(lang, rel, title, desc, body, active="", ld=None, og=None):
     if CFG.get("ga"):
         ga = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={CFG["ga"]}"></script><script>window.dataLayer=window.dataLayer||[];'
               f'function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{CFG["ga"]}");</script>')
+    if CFG.get("goatcounter"):   # compteur gratuit sans cookies (nom du compte goatcounter.com dans site.json)
+        ga += (f'<script data-goatcounter="https://{CFG["goatcounter"]}.goatcounter.com/count" '
+               'async src="https://gc.zgo.at/count.js"></script>')
     verif = f'<meta name="google-site-verification" content="{e(CFG["gsc"])}">' if CFG.get("gsc") else ""
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}">{alts}{verif}
