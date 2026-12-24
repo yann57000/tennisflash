@@ -2,6 +2,7 @@
  "name": "TennisFlash",
  "site": "https://tennisflash.live/",
  "cname": "tennisflash.live",
+ "goatcounter": "tennisflash",
  "langs": [
   "fr",
   "en",
