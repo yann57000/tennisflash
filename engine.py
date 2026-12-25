@@ -923,6 +923,11 @@ def build(offline=False):
         team_pages(lang, urls, base_out, news)
         if EXT:
             EXT.pages(sys.modules[__name__], lang, urls, base_out, news)
+        try:
+            import ao
+            ao.build(sys.modules[__name__], lang, urls, base_out, news)
+        except Exception as ex:
+            print("   Open d'Australie :", ex)
         with open(os.path.join(base_out, "search.json"), "w", encoding="utf-8") as f:
             json.dump({"p": sorted(SEARCH.get(lang, []), key=lambda x: x["r"]), "n": [{"t": n["t"], "u": n["u"], "s": n["s"]} for n in news[:400]]}, f, ensure_ascii=False, separators=(",", ":"))
     def alt_urls(u):

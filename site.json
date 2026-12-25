@@ -78,7 +78,11 @@
    }
   ]
  },
- "block_src": ["懂球帝", "KarloBag", "horticulture-"],
+ "block_src": [
+  "懂球帝",
+  "KarloBag",
+  "horticulture-"
+ ],
  "block": [
   "cricket",
   "spin bowler",
@@ -198,6 +202,10 @@
     "label": "Actu"
    },
    {
+    "href": "open-australie-2027.html",
+    "label": "Open d'Australie"
+   },
+   {
     "href": "calendrier.html",
     "label": "Calendrier"
    },
@@ -236,6 +244,10 @@
     "label": "News"
    },
    {
+    "href": "open-australie-2027.html",
+    "label": "Australian Open"
+   },
+   {
     "href": "calendrier.html",
     "label": "Calendar"
    },
@@ -272,6 +284,10 @@
    {
     "href": "index.html",
     "label": "Noticias"
+   },
+   {
+    "href": "open-australie-2027.html",
+    "label": "Abierto de Australia"
    },
    {
     "href": "calendrier.html",
