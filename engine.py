@@ -89,6 +89,30 @@ def norm(s):
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
 
 
+def tidy(n, lang):
+    """Nettoie un titre (« | Page 852 | ») ; renvoie None si l'article est hors sujet ou inutilisable."""
+    t = re.sub(r"\s*\|\s*(?:Page \d+\s*)?\|?\s*$", "", re.sub(r"\s*\|\s*Page \d+\s*\|?", "", n["t"])).strip()
+    if len(re.findall(r"\w{2,}", t)) < 3 or any(b.lower() in (n.get("s") or "").lower() for b in CFG.get("block_src", [])):
+        return None
+    if any(norm(b) in norm(t) for b in CFG.get("block", [])):
+        return None
+    rx = CFG.get("must_re", {}).get(lang)              # expression exacte : voir must_re dans site.json
+    if rx and not re.search(rx, t):
+        return None
+    return {**n, "t": t}
+
+
+def tidy_all(store, lang):
+    out, seen = [], set()
+    for n in store:
+        n = tidy(n, lang)
+        k = n and re.sub(r"\W+", "", n["t"].lower())
+        if n and k not in seen:
+            seen.add(k)
+            out.append(n)
+    return out
+
+
 def update_news(lang, offline):
     """Actus d'une langue : on garde tout ce qui a été vu depuis KEEP jours (data/news_<lang>.json)."""
     path = os.path.join(DATA, f"news_{lang}.json")
@@ -118,6 +142,7 @@ def update_news(lang, offline):
                 n["c"] = cat or classify(n["t"], lang)
                 seen.update((n["u"], k))
                 store.append(n)
+    store = tidy_all(store, lang)
     keep = NOW - dt.timedelta(days=CFG.get("keep_days", 21))
     store = sorted((n for n in store if dt.datetime.fromisoformat(n["d"]) >= keep), key=lambda n: n["d"], reverse=True)
     store = store[:CFG.get("max_items", 600)]
