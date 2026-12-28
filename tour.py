@@ -733,7 +733,11 @@ def player_pages(E, lang, urls, base_out, news, Q):
     for x in EXTRA:
         ib = (PL.get(x["w"]) or {}).get("ib")
         if ib and x["n"] not in inside:
-            m = re.search(r"No\.?\s*(\d+)", _ib(ib, "Current ranking", "singles") or "")
+            cr = _ib(ib, "Current ranking", "singles") or ""
+            m = re.search(r"No\.?\s*(\d+)", cr)
+            dm = re.search(r"(\d{1,2}) (\w+),? (\d{4})", re.sub(r"([A-Z]\w+) (\d{1,2}), (\d{4})", r"\2 \1 \3", cr))
+            if not dm or dm.group(2) not in MFULL or (today - dt.date(int(dm.group(3)), MFULL.index(dm.group(2)) + 1, int(dm.group(1)))).days > 60:
+                m = None                           # classement trop ancien : on ne l'affiche pas
             players.append(dict(x, r=int(m.group(1)) if m else 0, p=0, x=1))
     PAGED.update(p["n"] for p in players)
     os.makedirs(os.path.join(base_out, "joueurs"), exist_ok=True)
@@ -752,7 +756,7 @@ def player_pages(E, lang, urls, base_out, news, Q):
         ib = (PL.get(p.get("w")) or {}).get("ib") or {}
         ed = ED.get(p["n"]) or {}
         tx = ed.get(lang) or ed.get("en") or {}
-        country = _loc(_ib(ib, "Country (sports)"), lang) or ""
+        country = _loc(re.sub(r"\s*\(.*?\)", "", _ib(ib, "Country (sports)").split(" ; ")[-1]), lang) or ""
         born = _ib(ib, "Born")
         age = re.search(r"age\s*(\d+)", born)
         place = _loc(born.split(")")[-1].strip(" ;,"), lang) if ")" in born else ""
