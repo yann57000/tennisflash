@@ -392,7 +392,7 @@ def _mini(Q, t, L, n=5):
 
 
 def home(E, lang):
-    """bloc de la page d'accueil : tournois de la semaine, derniers vainqueurs, top 5."""
+    """bloc de la page d'accueil : tournois de la semaine (classements et vainqueurs : sur leurs pages)."""
     Q = update(E.DATA, E.OFFLINE)
     if not Q:
         return ""
@@ -401,7 +401,6 @@ def home(E, lang):
     evs = _events(Q, (today.year - 1, today.year, today.year + 1))
     cur = [x for x in evs if _d(x["d"]) <= today <= _d(x["e"]) + dt.timedelta(days=1)]
     nxt = [x for x in evs if _d(x["d"]) > today][:4]
-    done = sorted([x for x in evs if x.get("w") and _d(x["e"]) <= today + dt.timedelta(days=1)], key=lambda x: x["e"], reverse=True)[:4]
     h = CSS + f'<h2>🎾 {L["week"]}</h2>'
     if cur:
         h += "".join(_evcard(x, L, today) for x in cur)
@@ -410,9 +409,6 @@ def home(E, lang):
     else:
         h += f'<p class="meta">{L["next"]}</p>' + "".join(_evcard(x, L, today) for x in nxt)
     h += f'<p><a href="calendrier.html">{L["cal_link"]}</a></p>'
-    h += f'<div class="ggrid">{_mini(Q, "ATP", L)}{_mini(Q, "WTA", L)}</div>'
-    if done:
-        h += f'<h2>🏆 {L["last"]}</h2>' + "".join(_evcard(x, L, today) for x in done) + f'<p><a href="resultats.html">{L["res_link"].format(y=_d(done[0]["e"]).year)}</a></p>'
     return h
 
 
