@@ -49,7 +49,7 @@ def build(E, lang, urls, base_out, news):
     rows = "".join(f"<tr><td>{e(a)}</td><td><b>{e(b)}</b></td></tr>" for a, b in x["rows"])
     ao = [n for n in news if RX.search(n["t"])][:40]
     body = (f'<section class="hero"><h1>{e(x["h1"])}</h1><p>{e(x["sub"])}</p></section><article class="art"><h2>{x["cal"]}</h2>'
-            f'<table><tr><th>{x["what"]}</th><th>{x["when"]}</th></tr>{rows}</table><p>{e(x["tz"])}</p><h2>{x["tv"]}</h2><p>{e(x["tvt"])} <a href="tennis-tv.html">{ {"fr": "Les chaînes et horaires par pays →", "es": "Canales y horarios por país →"}.get(lang, "Channels and times by country →") }</a></p>'
+            f'<table><tr><th>{x["what"]}</th><th>{x["when"]}</th></tr>{rows}</table><p>{e(x["tz"])}</p><h2>{x["tv"]}</h2><p>{e(x["tvt"])} <a href="tennis-tv.html">{ {"fr": "Les chaînes et horaires par pays →", "es": "Canales y horarios por país →", "it": "Canali e orari Paese per Paese →"}.get(lang, "Channels and times by country →") }</a></p>'
             f'<h2>{x["ch"]}</h2><ul>{champ("ATP", x["beat"])}{champ("WTA", x["beatf"])}</ul>'
             f'<h2>{x["out"]}</h2><ul>{"".join(f"<li>{n}</li>" for n in OUT_)}</ul><p class="meta">{x["asof"]}</p>'
             f'<h2>{x["rk"]}</h2><h3>{x["m"]}</h3><ol>{top("ATP")}</ol><p><a href="classement-atp.html">{x["all"]}</a></p>'

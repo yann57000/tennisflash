@@ -140,7 +140,12 @@ def tv_page(E, tour, lang, urls, base_out):
         l = t.astimezone(ZoneInfo(z))
         s = f"{l.hour} h" + (f" {l.minute:02d}" if l.minute else "") if lang == "fr" else f"{l:%H:%M}"
         return s + ("*" if l.date() < t.date() else "")
-    ch = "".join(f'<tr><td>{r[0]} {E.e(r[i])}</td><td><b>{E.e(r[4])}</b>{f" <small>({r[5]} : {x["free"]})</small>" if r[5] else ""}</td></tr>' for r in TV)
+    rows, names = TV, [r[i] for r in TV]
+    if lang == "it":
+        import italian
+        rows = [("🇮🇹",) + TV[1][1:], TV[0]] + TV[2:]
+        names = italian.TV_NAMES
+    ch = "".join(f'<tr><td>{r[0]} {E.e(nm)}</td><td><b>{E.e(r[4])}</b>{f" <small>({r[5]} : {x["free"]})</small>" if r[5] else ""}</td></tr>' for r, nm in zip(rows, names))
     ci = "".join(f"<tr><td>{E.e(n)}</td><td>{hm(DAY, z)}</td><td>{hm(NIGHT, z)}</td></tr>" for n, z in CITY.get(lang, CITY["en"]))
     js = ("<script>(function(){var G=" + json.dumps(lang) + ",Y=" + _dump(x["yest"]) + ";document.querySelectorAll('[data-t]').forEach(function(e){var d=new Date(e.dataset.t);e.textContent=d.toLocaleTimeString(G,{hour:'2-digit',minute:'2-digit'})+(d.getDate()<20?' ('+Y+')':'')});"
           "document.getElementById('you').hidden=false})()</script>")

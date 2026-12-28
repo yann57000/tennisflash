@@ -666,13 +666,18 @@ def _loc(v, lang):
     if lang == "en" or not v:
         return v
     k = 0 if lang == "fr" else 1
-    for en, tr in CN.items():
-        v = re.sub(r"\b" + re.escape(en) + r"\b", tr[k], v)
+    if lang == "it":
+        import italian
+        names = italian.CN
+    else:
+        names = {en: tr[k] for en, tr in CN.items()}
+    for en, tr in names.items():
+        v = re.sub(r"\b" + re.escape(en) + r"\b", tr, v)
     mf = TX[lang]["mf"].split()
     for i, m in enumerate(MFULL):
         v = re.sub(r"\b" + m + r"\b", mf[i].lower(), v)
-    v = v.replace("–present", "–" + ("aujourd'hui" if lang == "fr" else "hoy"))
-    return re.sub(r"\bNo\. ?(\d+)", (r"N°\1" if lang == "fr" else r"N.º \1"), v)
+    v = v.replace("–present", "–" + {"fr": "aujourd'hui", "it": "oggi"}.get(lang, "hoy"))
+    return re.sub(r"\bNo\. ?(\d+)", {"fr": r"N°\1", "it": r"N. \1"}.get(lang, r"N.º \1"), v)
 
 
 def _gs(v, L):
@@ -827,7 +832,7 @@ def player_pages(E, lang, urls, base_out, news, Q):
     grids = "".join(f'<h2>{_badge(t)} {T["rk"].format(t=t)}</h2><div class="grid">' + "".join(card(p, "joueurs/") for p in players if p["t"] == t and not p.get("x")) + "</div>" for t in ("ATP", "WTA"))
     ex = [p for p in players if p.get("x")]
     if ex:
-        grids += f'<h2>{ {"fr": "Aussi très recherchés", "es": "También muy buscados"}.get(lang, "Also widely searched") }</h2><div class="grid">' + "".join(card(p, "joueurs/") for p in ex) + "</div>"
+        grids += f'<h2>{ {"fr": "Aussi très recherchés", "es": "También muy buscados", "it": "Anche questi molto cercati"}.get(lang, "Also widely searched") }</h2><div class="grid">' + "".join(card(p, "joueurs/") for p in ex) + "</div>"
     best = (f'<div class="ggrid"><div class="gcard"><h3>🚀 {L["best_srv"]}</h3><table class="st">{top("srv")}</table></div>'
             f'<div class="gcard"><h3>🎯 {L["best_ret"]}</h3><table class="st">{top("ret")}</table></div></div><p class="meta">{L["best_note"]}</p>')
     riv = ""
@@ -971,6 +976,9 @@ def event_pages(E, lang, urls, base_out, news, Q):
             body += f'<h2>{X["teams"]}</h2><div class="tms"><div class="th"><span>{_badge("ATP")}</span><span>{_badge("WTA")}</span></div>'
             for tm in o["teams"]:
                 nat = NAT.get(tm["c"], "|".join([tm["c"]] * 3)).split("|")[li]
+                if lang == "it":
+                    import italian
+                    nat = italian.NAT.get(tm["c"], nat)
                 col = lambda g: "<ul>" + "".join("<li>" + who(p) + (f' <small>{p["r"]}</small>' if p.get("r") else "") + "</li>" for i, p in enumerate(tm["p"]) if p.get("g", "AW"[i % 2]) == g) + "</ul>"
                 body += f'<div class="tm"><h3>{flag(tm["c"])} {_e(nat)}</h3><div>{col("A")}{col("W")}</div></div>'
             body += "</div>"
@@ -1039,7 +1047,7 @@ def _topics(E, Q, lang):
         if abs((_d(ev["d"]) - today).days) <= 40 and ev["k"] in ("United Cup", "Grand Slam", "ATP Finals", "WTA Finals", "ATP 1000", "WTA 1000"):
             out[_name(ev["n"], L)] = E.norm(_name(ev["n"], L))
     out["Six Kings Slam"] = "six kings"
-    out[{"fr": "Coupe Davis", "es": "Copa Davis"}.get(lang, "Davis Cup")] = {"fr": "coupe davis", "es": "copa davis"}.get(lang, "davis cup")
+    out[{"fr": "Coupe Davis", "es": "Copa Davis", "it": "Coppa Davis"}.get(lang, "Davis Cup")] = {"fr": "coupe davis", "es": "copa davis", "it": "coppa davis"}.get(lang, "davis cup")
     return out
 
 

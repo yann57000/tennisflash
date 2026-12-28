@@ -6,7 +6,8 @@
  "langs": [
   "fr",
   "en",
-  "es"
+  "es",
+  "it"
  ],
  "utc_offset_h": 0,
  "keep_days": 14,
@@ -75,6 +76,25 @@
    },
    {
     "q": "tenis Alcaraz"
+   }
+  ],
+  "it": [
+   {
+    "q": "tennis ATP",
+    "cat": "ATP"
+   },
+   {
+    "q": "tennis WTA",
+    "cat": "WTA"
+   },
+   {
+    "q": "tennis Sinner"
+   },
+   {
+    "q": "tennis torneo italiani"
+   },
+   {
+    "q": "Coppa Davis tennis"
    }
   ]
  },
@@ -191,6 +211,54 @@
      "us open",
      "abierto de australia",
      "grand slam"
+    ]
+   }
+  ],
+  "it": [
+   {
+    "n": "Italiani",
+    "w": [
+     "sinner",
+     "musetti",
+     "berrettini",
+     "cobolli",
+     "darderi",
+     "arnaldi",
+     "sonego",
+     "paolini",
+     "cocciaretto",
+     "italia"
+    ]
+   },
+   {
+    "n": "WTA",
+    "w": [
+     "wta",
+     "sabalenka",
+     "swiatek",
+     "gauff",
+     "rybakina",
+     "andreeva"
+    ]
+   },
+   {
+    "n": "ATP",
+    "w": [
+     "atp",
+     "alcaraz",
+     "djokovic",
+     "zverev",
+     "medvedev"
+    ]
+   },
+   {
+    "n": "Slam",
+    "w": [
+     "roland garros",
+     "wimbledon",
+     "us open",
+     "australian open",
+     "slam"
     ]
    }
   ]
@@ -345,6 +413,56 @@
     "href": "best-points.html",
     "label": "Hotshots"
    }
+  ],
+  "it": [
+   {
+    "href": "index.html",
+    "label": "Notizie"
+   },
+   {
+    "href": "direct.html",
+    "label": "Live"
+   },
+   {
+    "href": "open-australie-2027.html",
+    "label": "Australian Open"
+   },
+   {
+    "href": "tennis-tv.html",
+    "label": "Dove vederlo"
+   },
+   {
+    "href": "calendrier.html",
+    "label": "Calendario"
+   },
+   {
+    "href": "classement-atp.html",
+    "label": "Classifiche"
+   },
+   {
+    "href": "joueurs.html",
+    "label": "Giocatori"
+   },
+   {
+    "href": "legends.html",
+    "label": "Leggende"
+   },
+   {
+    "href": "grand-slams.html",
+    "label": "Slam"
+   },
+   {
+    "href": "polemiques.html",
+    "label": "Polemiche"
+   },
+   {
+    "href": "raquettes-cassees.html",
+    "label": "Racchette rotte"
+   },
+   {
+    "href": "best-points.html",
+    "label": "Colpi da urlo"
+   }
   ]
  },
  "home": {
@@ -365,12 +483,19 @@
    "desc": "Todas las noticias del tenis en un solo lugar: ATP, WTA, Grand Slams, Copa Davis. Actualizado automáticamente cada 20 minutos.",
    "h1": "Todas las noticias del tenis",
    "sub": "ATP, WTA, Grand Slams: titulares de todos los medios, actualizados sin parar."
+  },
+  "it": {
+   "title": "Notizie di tennis in diretta: ATP, WTA, Slam | TennisFlash",
+   "desc": "Tutte le notizie di tennis in un solo posto: ATP, WTA, Slam, Coppa Davis, Sinner e gli italiani. Aggiornamento automatico ogni 20 minuti.",
+   "h1": "Tutte le notizie di tennis",
+   "sub": "ATP, WTA, Slam e gli italiani: i titoli di tutti i media, sempre aggiornati."
   }
  },
  "footer": {
   "fr": "TennisFlash · titres repris des médias, chaque article renvoie vers son site d'origine. · Nos autres sites : <a href=\"https://canfoot.live/\">CanFoot</a> (CAN 2027) · <a href=\"https://xibaarfoot.live/\">XibaarFoot</a> (foot sénégalais)",
   "en": "TennisFlash · headlines from the media, each article links to its original site. · Our other sites: <a href=\"https://canfoot.live/en/\">CanFoot</a> (AFCON 2027) · <a href=\"https://xibaarfoot.live/\">XibaarFoot</a>",
-  "es": "TennisFlash · titulares de los medios, cada artículo enlaza a su sitio original. · Otros sitios: <a href=\"https://canfoot.live/en/\">CanFoot</a> (Copa África 2027) · <a href=\"https://xibaarfoot.live/\">XibaarFoot</a>"
+  "es": "TennisFlash · titulares de los medios, cada artículo enlaza a su sitio original. · Otros sitios: <a href=\"https://canfoot.live/en/\">CanFoot</a> (Copa África 2027) · <a href=\"https://xibaarfoot.live/\">XibaarFoot</a>",
+  "it": "TennisFlash · titoli ripresi dai media, ogni articolo rimanda al sito originale. · Gli altri nostri siti: <a href=\"https://canfoot.live/en/\">CanFoot</a> (Coppa d'Africa 2027) · <a href=\"https://xibaarfoot.live/\">XibaarFoot</a> (calcio senegalese)"
  },
  "logo_txt": [
   "Tennis",
@@ -405,6 +530,17 @@
    "same": "Más leyendas",
    "news": "Noticias",
    "others": "Otras estrellas"
+  },
+  "it": {
+   "legends": "Le leggende del tennis",
+   "legends_sub": "I giocatori e le giocatrici che hanno fatto la storia, decennio per decennio: perché sono leggende e il loro palmarès.",
+   "leg_title": "{n}: leggenda del tennis · {c}",
+   "why": "Perché è una leggenda",
+   "pal": "Palmarès e record",
+   "alllegends": "← Tutte le leggende",
+   "same": "Altre leggende",
+   "news": "Notizie",
+   "others": "Altre stelle"
   }
  },
  "group_icon": "🎾",
@@ -417,6 +553,9 @@
   },
   "es": {
    "q": "Buscar un jugador, una leyenda, una noticia…"
+  },
+  "it": {
+   "q": "Cerca un giocatore, una leggenda, una notizia…"
   }
  },
  "ext": "tour",

@@ -292,7 +292,7 @@ def page(lang, rel, title, desc, body, active="", ld=None, og=None):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}">{alts}{verif}
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="{c['bg']}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{canon}"><meta property="og:type" content="website">
-<meta property="og:image" content="{ogimg}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="{CFG['name']}"><meta property="og:locale" content="{ {'fr': 'fr_FR', 'en': 'en_GB', 'es': 'es_ES'}.get(lang, 'en_GB') }">
+<meta property="og:image" content="{ogimg}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="{CFG['name']}"><meta property="og:locale" content="{ {'fr': 'fr_FR', 'en': 'en_GB', 'es': 'es_ES', 'it': 'it_IT'}.get(lang, 'en_GB') }">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{ogimg}">{ldtag}<link rel="icon" href="{up}icon.svg"><link rel="manifest" href="{up}manifest.webmanifest"><link rel="apple-touch-icon" href="{up}icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@800&display=swap" rel="stylesheet">
 <style>{css()}</style>{ga}</head><body>
@@ -860,6 +860,9 @@ def _load_ext():
 
 
 def build(offline=False):
+    if "it" in CFG["langs"]:
+        import italian
+        italian.install(sys.modules[__name__])
     global OFFLINE
     OFFLINE = offline
     _load_ext()
