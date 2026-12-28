@@ -528,7 +528,7 @@ def pages(E, lang, urls, base_out, news=()):
                        for i, p in enumerate(rk["list"]))
         o = "WTA" if t == "ATP" else "ATP"
         y = rk["date"][-4:] if rk.get("date") else today.year
-        body = (CSS + f'<section class="hero"><h1>{_e(L["rk_title"].format(t=t, y=y))}</h1><p>{_e(L["rk_sub"].format(t=t))}</p></section>'
+        body = (CSS + f'<section class="hero"><h1>{_e(L["rk_title"].format(t=t, y=y))}</h1><p>{_e(L["rk_sub"].format(t=t))}</p></section>' + (LEAD.format(_e(lead_rank(rk, t, L, lang))) if rk.get("date") else "") +
                 f'<p class="meta">{L["asof"].format(d=_e(_rkdate(rk.get("date"), L)))}</p>'
                 f'<table class="st"><tr><th>#</th><th>{L["player_w"] if t == "WTA" else L["player"]}</th><th class="n">{L["pts"]}</th><th></th></tr>{rows}</table>'
                 f'<p><a href="classement-{o.lower()}.html">{L["other"].format(t=o)}</a> · <a href="calendrier.html">{L["cal_link"]}</a></p>{src}')
@@ -716,6 +716,42 @@ def _rec_line(r, L):
     return f'<b>{max(x, y)}–{min(x, y)}</b> · {_e(lead)} {L["lead"]} · {L["meet"].format(n=x + y)}'
 
 
+# phrase-réponse en haut des pages : l'essentiel en une phrase, pour les visiteurs, Google et les assistants IA
+LD = {"fr": {"rk": "Au {d}, {a} est n°1 mondial{f} au classement {t} avec {pa} points, devant {b} ({pb}) et {c} ({pc}).", "pl": "{n} est {k} de tennis ({c}), {r}e au classement {t} avec {p} points au {d}.", "pl1": "{n} est {k} de tennis ({c}), n°1 mondial{f} au classement {t} avec {p} points au {d}.",
+             "k": ("un joueur", "une joueuse"), "f": "e", "won": "{w} a remporté {n} {y} en battant {f} en finale ({s}).", "ev": "{n} {y} : tournoi {g} sur {u}, à {l} ({d}).", "seed": "Tête de série n°1 : {x}."},
+      "en": {"rk": "As of {d}, {a} is the {t} world No. 1 with {pa} points, ahead of {b} ({pb}) and {c} ({pc}).", "pl": "{n} is a tennis player ({c}), ranked No. {r} in the {t} rankings with {p} points as of {d}.", "pl1": "{n} is a tennis player ({c}), the {t} world No. 1 with {p} points as of {d}.",
+             "k": ("", ""), "f": "", "won": "{w} won {n} {y}, beating {f} in the final ({s}).", "ev": "{n} {y}: {g} tournament on {u}, in {l} ({d}).", "seed": "Top seed: {x}."},
+      "es": {"rk": "A {d}, {a} es número 1 del mundo en el ranking {t} con {pa} puntos, por delante de {b} ({pb}) y {c} ({pc}).", "pl": "{n} es {k} de tenis ({c}), número {r} del ranking {t} con {p} puntos a {d}.", "pl1": "{n} es {k} de tenis ({c}), número 1 del mundo en el ranking {t} con {p} puntos a {d}.",
+             "k": ("jugador", "jugadora"), "f": "", "won": "{w} ganó {n} {y} al vencer a {f} en la final ({s}).", "ev": "{n} {y}: torneo {g} sobre {u}, en {l} ({d}).", "seed": "Primer cabeza de serie: {x}."},
+      "it": {"rk": "Al {d}, {a} è numero 1 del mondo nella classifica {t} con {pa} punti, davanti a {b} ({pb}) e {c} ({pc}).", "pl": "{n} è {k} ({c}), numero {r} della classifica {t} con {p} punti al {d}.", "pl1": "{n} è {k} ({c}), numero 1 del mondo nella classifica {t} con {p} punti al {d}.",
+             "k": ("un tennista", "una tennista"), "f": "", "won": "{w} ha vinto {n} {y} battendo {f} in finale ({s}).", "ev": "{n} {y}: torneo {g} su {u}, a {l} ({d}).", "seed": "Testa di serie n. 1: {x}."}}
+LEAD = '<p class="lead" style="background:#fff;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:16px">{}</p>'
+
+
+def _pts(x, lang):
+    return format(x, ",").replace(",", "," if lang == "en" else " ")
+
+
+def _ldate(d, L, lang):
+    x = _rkdate(d, L)
+    return re.sub(r"^(\d+) (\w+) (\d+)$", r"\1 de \2 de \3", x) if lang == "es" else x
+
+
+def lead_rank(rk, t, L, lang):
+    a, b, c = rk["list"][:3]
+    X = LD.get(lang, LD["en"])
+    return X["rk"].format(d=_ldate(rk["date"], L, lang), t=t, f=X["f"] if t == "WTA" else "", a=a["n"], pa=_pts(a["p"], lang), b=b["n"], pb=_pts(b["p"], lang), c=c["n"], pc=_pts(c["p"], lang))
+
+
+def lead_event(ev, o, n, L, lang):
+    X = LD.get(lang, LD["en"])
+    out = X["won"].format(w=ev["w"], n=n, y=ev["y"], f=ev["f"], s=ev.get("sc", "")) + " " if ev.get("w") and ev.get("f") else ""
+    out += X["ev"].format(n=n, y=ev["y"], g="" if ev["k"] == ev["n"] else _cat(ev["k"], L), u=_surf(ev["s"], L).lower(), l=ev["l"].split(",")[0], d=_dates(ev, L))
+    out = re.sub(r"  +", " ", out)
+    sd = next((p for p in o.get("seeds", []) if str(p.get("s")) == "1" and not p.get("x")), None)
+    return out + (" " + X["seed"].format(x=sd["n"]) if sd and o.get("draw") and not ev.get("w") else "")
+
+
 def player_pages(E, lang, urls, base_out, news, Q):
     if "pl" not in _PL:
         _PL["pl"] = update_players(E.DATA, Q, E.OFFLINE)
@@ -768,7 +804,7 @@ def player_pages(E, lang, urls, base_out, news, Q):
         height = re.search(r"(\d[.,]\d{2})\s*m", _ib(ib, "Height"))
         rows = [(L["born"], (L["age"].format(a=age.group(1)) if age else "") + (f" · {place}" if place else "")),
                 (L["height"], height.group(1).replace(".", ",") + " m" if height and lang != "en" else (height.group(1) + " m" if height else "")),
-                (L["plays"], _plays(_ib(ib, "Plays"), L)), (L["coach"], _loc(_ib(ib, "Coach").replace(" ; ", ", "), lang)),
+                (L["plays"], _plays(_ib(ib, "Plays"), L)), (L["coach"], _loc(re.sub(r"(,\s*){2,}", ", ", _ib(ib, "Coach").replace(" ; ", ", ")), lang)),
                 (L["pro"], _ib(ib, "Turned pro")), (L["money"], (re.search(r"US\s*\$\s*[\d,]+", _ib(ib, "Prize money")) or re.search(r".*", "")).group(0).replace(" ", ""))]
         idt = "".join(f"<tr><th>{k}</th><td>{_e(v)}</td></tr>" for k, v in rows if v)
         pal_rows = [(L["titles"], _ib(ib, "Career titles", "singles") or _ib(ib, "Career titles")),
@@ -806,9 +842,11 @@ def player_pages(E, lang, urls, base_out, news, Q):
         others = "".join(card(q, "") for q in players if q["t"] == p["t"] and q is not p and not q.get("x"))
         leg = f'<p><a href="../legends/{LEG[p["n"]]}.html">{L["legend"]}</a></p>' if p["n"] in LEG else ""
         hero_av = f'<div class="av"><i>{flag(p["c"]) or "🎾"}</i><b>{_e("".join(w[0] for w in p["n"].split()[:2]).upper())}</b></div>'
+        X_, rk_ = LD.get(lang, LD["en"]), Q.get(f'rk_{p["t"]}') or {}
+        lead_ = X_["pl1" if p["r"] == 1 else "pl"].format(n=p["n"], k=X_["k"][p["t"] == "WTA"], f=X_["f"] if p["t"] == "WTA" else "", c=country, r=p["r"], t=p["t"], p=_pts(p["p"], lang), d=_ldate(rk_.get("date"), T, lang)) if p["p"] and country and rk_.get("date") else ""
         body = (CSS + PCSS + f'<section class="hero"><div class="ph">{hero_av}<div><h1>{_e(p["n"])}</h1><p>{flag(p["c"])} {_e(country)} · {_badge(p["t"])} '
                 f'{L["rank"].format(r=p["r"], p=format(p["p"], ",").replace(",", " ")) if p["p"] else (L["rank"].split(" · ")[0].format(r=p["r"]) if p["r"] else "")}</p></div></div></section>'
-                + (f'<h2>{L["id"]}</h2><table class="st">{idt}</table>' if idt else "")
+                + (LEAD.format(_e(lead_)) if lead_ else "") + (f'<h2>{L["id"]}</h2><table class="st">{idt}</table>' if idt else "")
                 + (f'<h2>{L["pal"]}</h2><table class="st">{pal}</table>' if pal else "")
                 + (f'<h3>{L["gs"]}</h3><table class="st">{gs}</table>' if gs else "")
                 + seas + avis + h2h + leg + newsb
@@ -943,7 +981,7 @@ def event_pages(E, lang, urls, base_out, news, Q):
         t = "ATP + WTA" if cup else ev["t"]
         live = _d(ev["d"]) <= today <= _d(ev["e"]) and not ev.get("w")
         body = (CSS + ECSS + f'<section class="hero"><h1>{_e(n)} {ev["y"]}</h1><p>{_dates(ev, L)} · {_e(ev["l"].split(",")[0])} · {_e(_surf(ev["s"], L))}{"" if cup else " · " + _e(_cat(ev["k"], L))}</p></section>'
-                + (f'<p class="meta"><span class="live">● {L["now"]}</span></p>' if live else ""))
+                + (f'<p class="meta"><span class="live">● {L["now"]}</span></p>' if live else "") + LEAD.format(_e(lead_event(ev, o, n, L, lang))))
         if ev.get("w"):
             body += f'<div class="ev"><div class="wn">🏆 <b>{who({"n": ev["w"], "c": ev.get("wc")})}</b> <small>{L["bt"]} {_who(ev["f"], ev.get("fc"))} · {_e(ev.get("sc", ""))}</small></div></div>'
         else:
@@ -1011,7 +1049,7 @@ def event_pages(E, lang, urls, base_out, news, Q):
         ld = [{"@type": "SportsEvent", "name": f'{n} {ev["y"]}', "startDate": ev["d"], "endDate": ev["e"], "sport": "Tennis", "eventStatus": "https://schema.org/EventScheduled",
                "location": {"@type": "Place", "name": ev["l"], "address": ev["l"]}}]
         with open(os.path.join(base_out, rel), "w", encoding="utf-8") as f:
-            f.write(E.page(lang, rel, f'{ttl} | {E.CFG["name"]}', X["desc"].format(n=n, y=ev["y"], d=_dates(ev, L), l=ev["l"].split(",")[0]), body, "calendrier.html", ld=ld))
+            f.write(E.page(lang, rel, f'{ttl} | {E.CFG["name"]}', X["desc"].format(n=n, y=ev["y"], d=t + ", " + _dates(ev, L), l=ev["l"].split(",")[0]), body, "calendrier.html", ld=ld))
         urls.append(E.CFG["site"] + E.lang_prefix(lang) + rel)
 
 

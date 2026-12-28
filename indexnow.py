@@ -14,7 +14,12 @@ except Exception:
 today = dt.date.today().isoformat()
 known = set(st.get("known", []))
 # nouvelles pages : tout de suite ; toutes les pages : une fois par jour (contenu mis à jour)
-send = urls if st.get("day") != today else [u for u in urls if u not in known]
+try:                                        # une fois par jour : seulement les pages réellement modifiées depuis la veille
+    mod = {u: v[1] for u, v in json.load(open("data/seo.json")).items()}
+except Exception:
+    mod = {}
+since = st.get("day") or "2000-01-01"
+send = [u for u in urls if u not in known or mod.get(u, today) >= since] if st.get("day") != today else [u for u in urls if u not in known]
 if send:
     body = json.dumps({"host": host, "key": key, "keyLocation": f"https://{host}/{key}.txt", "urlList": send[:10000]}).encode()
     try:

@@ -953,6 +953,11 @@ def build(offline=False):
             f.write(CFG["cname"] + "\n")
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     pwa_files()
+    try:
+        import seo
+        seo.finish(OUT, CFG["site"], CFG["name"], DATA, NOW, CFG["langs"][0])
+    except Exception as ex:
+        print("   seo :", ex)
     if CFG.get("social") and not offline:
         try:
             sys.path.insert(0, ROOT)
