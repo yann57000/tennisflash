@@ -214,13 +214,13 @@ def lang_prefix(lang):
 SEARCH = {}
 UI = {"fr": {"q": "Chercher un joueur, un pays, une info…", "pages": "Fiches", "news": "Actus", "none": "Aucun résultat", "share": "Partager sur WhatsApp",
              "install": "📲 Installer l'appli", "pref": "★ Ajouter à mes sources Google", "ago": ["à l'instant", "il y a {} min", "il y a {} h"],
-             "kind": {"stars": "Star", "legends": "Légende", "pays": "Pays", "joueurs": "Joueur", "": "Page"}, "une": "À la une", "media": "médias en parlent"},
+             "kind": {"stars": "Star", "legends": "Légende", "pays": "Pays", "joueurs": "Joueur", "tournois": "Tournoi", "": "Page"}, "une": "À la une", "media": "médias en parlent"},
       "en": {"q": "Search a player, a country, a story…", "pages": "Pages", "news": "News", "none": "No results", "share": "Share on WhatsApp",
              "install": "📲 Install the app", "pref": "★ Add to my Google sources", "ago": ["just now", "{} min ago", "{} h ago"],
-             "kind": {"stars": "Star", "legends": "Legend", "pays": "Nation", "joueurs": "Player", "": "Page"}, "une": "Top story", "media": "outlets covering it"},
+             "kind": {"stars": "Star", "legends": "Legend", "pays": "Nation", "joueurs": "Player", "tournois": "Tournament", "": "Page"}, "une": "Top story", "media": "outlets covering it"},
       "es": {"q": "Buscar un jugador, un torneo, una noticia…", "pages": "Fichas", "news": "Noticias", "none": "Sin resultados", "share": "Compartir en WhatsApp",
              "install": "📲 Instalar la app", "pref": "★ Añadir a mis fuentes de Google", "ago": ["ahora", "hace {} min", "hace {} h"],
-             "kind": {"stars": "Estrella", "legends": "Leyenda", "pays": "País", "joueurs": "Jugador", "": "Página"}, "une": "En portada", "media": "medios lo cuentan"}}
+             "kind": {"stars": "Estrella", "legends": "Leyenda", "pays": "País", "joueurs": "Jugador", "tournois": "Torneo", "": "Página"}, "une": "En portada", "media": "medios lo cuentan"}}
 
 
 def ui(lang):
@@ -229,7 +229,7 @@ def ui(lang):
     return u
 
 
-SECTIONS = {"joueurs": "joueurs.html", "stars": "stars.html", "legends": "legends.html", "pays": "pays.html", "eliminatoires": "eliminatoires.html"}
+SECTIONS = {"joueurs": "joueurs.html", "stars": "stars.html", "legends": "legends.html", "pays": "pays.html", "eliminatoires": "eliminatoires.html", "tournois": "calendrier.html"}
 
 
 def crumbs(lang, rel):

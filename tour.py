@@ -8,7 +8,10 @@ import html
 import json
 import os
 import re
+import urllib.parse
 import urllib.request
+
+import draws
 
 URL = "https://en.wikipedia.org/api/rest_v1/page/html/{}"
 WIKI = "https://en.wikipedia.org/wiki/{}"
@@ -137,6 +140,13 @@ def parse_season(raw, year):
                     d1, d2 = week, week + dt.timedelta(days=6)
                 ev = {"d": d1.isoformat(), "e": d2.isoformat(), "n": name, "l": re.sub(r"\s+,", ",", lines[1]),
                       "k": cat, "s": surf}
+                hr = [urllib.parse.unquote(html.unescape(x)).split("?")[0].replace("_", " ") for x in re.findall(r'href="\./([^"#]+)', c)]
+                pg = next((x for x in hr if re.match(r"\d{4} ", x) and " – " not in x), "")          # page du tournoi
+                ds = next((x for x in hr if re.search(r"[Ss]ingles", x)), "")                          # page du tableau
+                if pg:
+                    ev["pg"] = pg
+                if ds:
+                    ev["ds"] = ds
                 if k + 2 < len(cells):
                     wn, wc, score = _player(cells[k + 1])
                     rn, rc, _ = _player(cells[k + 2])
@@ -234,7 +244,8 @@ def update(data_dir, offline):
         cur = {}
     now = dt.datetime.now(dt.timezone.utc)
     fresh = (cur.get("ts") and now - dt.datetime.fromisoformat(cur["ts"]) < dt.timedelta(hours=3)
-             and all(p.get("w") for p in (cur.get("rk_ATP") or {}).get("list", [])))
+             and all(p.get("w") for p in (cur.get("rk_ATP") or {}).get("list", []))
+             and any(x.get("pg") for x in cur.get(f"cal_ATP_{now.year}", [])))
     if offline or fresh:
         return cur
     out = dict(cur)
@@ -262,7 +273,7 @@ def update(data_dir, offline):
 # ---------------------------------------------------------------- pages du site
 
 TX = {
-    "fr": {"week": "Cette semaine sur le circuit", "next": "Pas de tournoi cette semaine. Les prochains :", "upcoming": "Prochains tournois",
+    "fr": {"go": "Joueurs, tableau et résultats", "week": "Cette semaine sur le circuit", "next": "Pas de tournoi cette semaine. Les prochains :", "upcoming": "Prochains tournois",
            "last": "Derniers vainqueurs", "rk": "Classement {t}", "rk_full": "Classement complet →", "cal": "Calendrier {y}",
            "rk_title": "Classement {t} {y} : le top 20 mondial", "rk_sub": "Le classement {t} en simple, mis à jour automatiquement chaque semaine.",
            "rk_desc": "Classement {t} à jour : le top 20 mondial du tennis en simple, avec les points de chaque joueur. Mis à jour chaque semaine.",
@@ -278,7 +289,7 @@ TX = {
            "S": {"Hard": "Dur", "Clay": "Terre battue", "Grass": "Gazon", "Carpet": "Moquette"}, "in": "int.",
            "N": {"French Open": "Roland-Garros", "Australian Open": "Open d'Australie", "Italian Open": "Masters de Rome"},
            "K": {"Grand Slam": "Grand Chelem", "ATP 1000": "Masters 1000"}},
-    "en": {"week": "This week on tour", "next": "No tournament this week. Coming up:", "upcoming": "Upcoming tournaments",
+    "en": {"go": "Players, draw and results", "week": "This week on tour", "next": "No tournament this week. Coming up:", "upcoming": "Upcoming tournaments",
            "last": "Latest winners", "rk": "{t} rankings", "rk_full": "Full rankings →", "cal": "{y} calendar",
            "rk_title": "{t} rankings {y}: the world top 20", "rk_sub": "The {t} singles rankings, updated automatically every week.",
            "rk_desc": "Live {t} rankings: the world top 20 in singles tennis with every player's points. Updated weekly.",
@@ -293,7 +304,7 @@ TX = {
            "m": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", "mf": "January February March April May June July August September October November December",
            "S": {"Hard": "Hard", "Clay": "Clay", "Grass": "Grass", "Carpet": "Carpet"}, "in": "indoor",
            "N": {}, "K": {"ATP 1000": "Masters 1000"}},
-    "es": {"week": "Esta semana en el circuito", "next": "No hay torneo esta semana. Los próximos:", "upcoming": "Próximos torneos",
+    "es": {"go": "Jugadores, cuadro y resultados", "week": "Esta semana en el circuito", "next": "No hay torneo esta semana. Los próximos:", "upcoming": "Próximos torneos",
            "last": "Últimos campeones", "rk": "Ranking {t}", "rk_full": "Ranking completo →", "cal": "Calendario {y}",
            "rk_title": "Ranking {t} {y}: el top 20 mundial", "rk_sub": "El ranking {t} individual, actualizado automáticamente cada semana.",
            "rk_desc": "Ranking {t} actualizado: el top 20 mundial del tenis individual con los puntos de cada jugador. Cada semana.",
@@ -315,6 +326,7 @@ CSS = ("<style>.tb{display:inline-block;font-size:10px;font-weight:800;padding:1
        ".tb.w{background:#6b2fa3;color:#fff}.ev{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px #0000000d;margin:8px 0}"
        ".ev b{font:800 17px 'Inter Tight',Inter,sans-serif}.ev .meta{margin:2px 0 0}.ev .wn{margin-top:4px;font-size:15px}.live{color:#c62828;font-weight:800;font-size:12px;text-transform:uppercase}"
        ".cal td:first-child{white-space:nowrap;color:#5b6472;font-size:13px}.cal small{color:#5b6472}.st td.n{text-align:right;font-variant-numeric:tabular-nums}"
+       "a.evl{display:block;color:inherit;text-decoration:none}a.evl:active{background:#f3f8d8}.ev .go{display:block;margin-top:6px;font-size:14px;font-weight:700;color:#1f6b41}"
        ".slam td{background:#fbfde9}.fl{margin-right:4px}</style>")
 
 
@@ -358,6 +370,22 @@ def _who(n, c):
     return (f'<span class="fl">{f}</span>' if f else "") + _e(n)
 
 
+DRAWS = {}
+
+
+def load_draws(E, Q):
+    """inscrits et tableaux : lus une seule fois par passage, avant la première page"""
+    if not DRAWS:
+        y = E.NOW.year
+        DRAWS.update(draws.update(E.DATA, _events(Q, (y - 1, y, y + 1)), E.NOW.date(), E.OFFLINE, slug, UA) or {"_": {}})
+
+
+def _href(ev):
+    """page du tournoi, si elle existe"""
+    k = draws.key(ev, slug)
+    return f"tournois/{k}.html" if k in DRAWS else ""
+
+
 def _events(Q, years):
     out = []
     for y in years:
@@ -365,7 +393,11 @@ def _events(Q, years):
             for ev in Q.get(f"cal_{t}_{y}", []):
                 if ev["k"] == "United Cup" and t == "WTA":
                     continue                # événement mixte : une seule fois
-                out.append(dict(ev, t=t))
+                ev = dict(ev, t=t, y=y)
+                o = DRAWS.get(draws.key(ev, slug)) or {}
+                if o.get("d"):                                 # dates exactes de la page du tournoi
+                    ev["d"], ev["e"] = o["d"], o["e"]
+                out.append(ev)
     return sorted(out, key=lambda x: (x["d"], x["t"]))
 
 
@@ -378,8 +410,10 @@ def _evcard(ev, L, today):
     win = ""
     if ev.get("w"):
         win = f'<div class="wn">🏆 {_who(ev["w"], ev.get("wc"))} <small>{L["bt"]} {_who(ev["f"], ev.get("fc"))} · {_e(ev.get("sc", ""))}</small></div>'
-    return (f'<div class="ev">{_badge(ev["t"])} <b>{_e(_name(ev["n"], L))}</b>{" <span class=live>● " + L["now"] + "</span>" if live and not ev.get("w") else ""}'
-            f'<p class="meta">{_dates(ev, L)} · {_e(ev["l"].split(",")[0])} · {_e(_cat(ev["k"], L))} · {_e(_surf(ev["s"], L))}</p>{win}</div>')
+    u = _href(ev)
+    tag = f'a class="ev evl" href="{u}"' if u else 'div class="ev"'
+    return (f'<{tag}>{_badge("ATP + WTA" if ev["k"] == "United Cup" else ev["t"])} <b>{_e(_name(ev["n"], L))}</b>{" <span class=live>● " + L["now"] + "</span>" if live and not ev.get("w") else ""}'
+            f'<p class="meta">{_dates(ev, L)} · {_e(ev["l"].split(",")[0])} · {_e(_cat(ev["k"], L))} · {_e(_surf(ev["s"], L))}</p>{win}{f'<span class="go">{L["go"]} →</span>' if u else ""}</{"a" if u else "div"}>')
 
 
 def _mini(Q, t, L, n=5):
@@ -396,6 +430,7 @@ def home(E, lang):
     Q = update(E.DATA, E.OFFLINE)
     if not Q:
         return ""
+    load_draws(E, Q)
     L = TX.get(lang, TX["en"])
     today = E.NOW.date()
     evs = _events(Q, (today.year - 1, today.year, today.year + 1))
@@ -430,7 +465,9 @@ def pages(E, lang, urls, base_out, news=()):
     Q = update(E.DATA, E.OFFLINE)
     if not Q:
         return
+    load_draws(E, Q)
     player_pages(E, lang, urls, base_out, news, Q)
+    event_pages(E, lang, urls, base_out, news, Q)
     L = TX.get(lang, TX["en"])
     today = E.NOW.date()
     site, pre, name = E.CFG["site"], E.lang_prefix(lang), E.CFG["name"]
@@ -476,7 +513,7 @@ def pages(E, lang, urls, base_out, news=()):
             win = (f'{_who(ev["w"], ev.get("wc"))}<br><small>{L["final"]} : {_who(ev["f"], ev.get("fc"))} {_e(ev.get("sc", ""))}</small>' if ev.get("w")
                    else (f'<span class="live">● {L["now"]}</span>' if live else ""))
             out += (f'<tr data-t="{ev["t"]}" data-k="{_kkey(ev["k"])}"{" class=slam" if ev["k"] == "Grand Slam" else ""}><td>{_dates(ev, L)}</td>'
-                    f'<td>{_badge(ev["t"])} <b>{_e(_name(ev["n"], L))}</b><br><small>{_e(ev["l"].split(",")[0])} · {_e(_cat(ev["k"], L))} · {_e(_surf(ev["s"], L))}</small></td><td>{win}</td></tr>')
+                    f'<td>{_badge(ev["t"])} <b>{f'<a href="{_href(ev)}">{_e(_name(ev["n"], L))}</a>' if _href(ev) else _e(_name(ev["n"], L))}</b><br><small>{_e(ev["l"].split(",")[0])} · {_e(_cat(ev["k"], L))} · {_e(_surf(ev["s"], L))}</small></td><td>{win}</td></tr>')
         return out + ("</table></div>" if cur else "")
 
     if evs:
@@ -761,3 +798,152 @@ if __name__ == "__main__":     # test hors ligne sur data/raw
         for y in (2026, 2027):
             cal = parse_season(open(f"data/raw/{y}_{tour}_Tour.html", encoding="utf-8").read(), y)
             print(" ", y, len(cal), cal[:2], cal[-2:])
+
+
+# ---------------------------------------------------------------- pages de tournoi
+
+EX = {
+    "fr": {"title": "{n} {y} ({t}) : joueurs, tableau et résultats", "desc": "{n} {y} : joueurs inscrits, têtes de série, tableau du simple et résultats, tour par tour. {d}, {l}.",
+           "draw": "Tableau et résultats", "players": "Joueurs inscrits", "players_w": "Joueuses inscrites", "teams": "Équipes et joueurs", "seeds": "Têtes de série",
+           "nodraw": "Le tableau n'est pas encore connu. Il s'affichera ici dès sa publication, puis les résultats au fil des matchs.",
+           "nolist": "La liste des inscrits n'est pas encore publiée. Elle s'affichera ici automatiquement.",
+           "proj": "Têtes de série prévues d'après le classement. La liste complète s'affichera avec le tableau.", "live": "Les scores sont ajoutés après les matchs.",
+           "O": {"wc": "Invitations", "pr": "Classement protégé", "q": "Issus des qualifications", "ll": "Repêchés", "alt": "Remplaçants", "nx": "Places jeunes"},
+           "out": "Forfaits", "rep": "remplacé par", "hold": "Vainqueur de l'édition {y}", "rank": "Class.", "all": "Tous les joueurs du tableau", "news": "L'actu du tournoi", "tbd": "À déterminer",
+           "R": {2: "Finale", 4: "Demies", 8: "Quarts", 16: "8es"}, "Rn": "{i}er tour|{i}e tour", "other": "Le tournoi {t} →", "src": "Source : Wikipédia, relu automatiquement."},
+    "en": {"title": "{n} {y} ({t}): players, draw and results", "desc": "{n} {y}: entry list, seeds, singles draw and results round by round. {d}, {l}.",
+           "draw": "Draw and results", "players": "Entry list", "players_w": "Entry list", "teams": "Teams and players", "seeds": "Seeds",
+           "nodraw": "The draw is not out yet. It will appear here as soon as it is published, followed by the results.",
+           "nolist": "The entry list is not out yet. It will appear here automatically.",
+           "proj": "Projected seeds based on the rankings. The full list will appear with the draw.", "live": "Scores are added after the matches.",
+           "O": {"wc": "Wildcards", "pr": "Protected ranking", "q": "Qualifiers", "ll": "Lucky losers", "alt": "Alternates", "nx": "Next Gen spots"},
+           "out": "Withdrawals", "rep": "replaced by", "hold": "{y} champion", "rank": "Rank", "all": "All players in the draw", "news": "Tournament news", "tbd": "To be decided",
+           "R": {2: "Final", 4: "Semis", 8: "Quarters", 16: "Last 16"}, "Rn": "Round {i}|Round {i}", "other": "The {t} event →", "src": "Source: Wikipedia, read automatically."},
+    "es": {"title": "{n} {y} ({t}): jugadores, cuadro y resultados", "desc": "{n} {y}: jugadores inscritos, cabezas de serie, cuadro individual y resultados ronda a ronda. {d}, {l}.",
+           "draw": "Cuadro y resultados", "players": "Jugadores inscritos", "players_w": "Jugadoras inscritas", "teams": "Equipos y jugadores", "seeds": "Cabezas de serie",
+           "nodraw": "El cuadro aún no se conoce. Aparecerá aquí en cuanto se publique, y después los resultados.",
+           "nolist": "La lista de inscritos aún no está publicada. Aparecerá aquí automáticamente.",
+           "proj": "Cabezas de serie previstos según el ranking. La lista completa aparecerá con el cuadro.", "live": "Los resultados se añaden después de los partidos.",
+           "O": {"wc": "Invitaciones", "pr": "Ranking protegido", "q": "Clasificados", "ll": "Repescados", "alt": "Suplentes", "nx": "Plazas jóvenes"},
+           "out": "Bajas", "rep": "sustituido por", "hold": "Campeón de {y}", "rank": "Rank.", "all": "Todos los jugadores del cuadro", "news": "Noticias del torneo", "tbd": "Por definir",
+           "R": {2: "Final", 4: "Semis", 8: "Cuartos", 16: "Octavos"}, "Rn": "{i}.ª ronda|{i}.ª ronda", "other": "El torneo {t} →", "src": "Fuente: Wikipedia, leído automáticamente."},
+}
+NAT = {"USA": "États-Unis|United States|Estados Unidos", "CZE": "Tchéquie|Czechia|Chequia", "CAN": "Canada|Canada|Canadá", "FRA": "France|France|Francia", "POL": "Pologne|Poland|Polonia",
+       "BEL": "Belgique|Belgium|Bélgica", "GRE": "Grèce|Greece|Grecia", "ESP": "Espagne|Spain|España", "ITA": "Italie|Italy|Italia", "AUS": "Australie|Australia|Australia", "CRO": "Croatie|Croatia|Croacia",
+       "GER": "Allemagne|Germany|Alemania", "ARG": "Argentine|Argentina|Argentina", "HUN": "Hongrie|Hungary|Hungría", "GBR": "Grande-Bretagne|Great Britain|Gran Bretaña", "SUI": "Suisse|Switzerland|Suiza",
+       "KAZ": "Kazakhstan|Kazakhstan|Kazajistán", "DEN": "Danemark|Denmark|Dinamarca", "NOR": "Norvège|Norway|Noruega", "CHN": "Chine|China|China", "JPN": "Japon|Japan|Japón", "BRA": "Brésil|Brazil|Brasil",
+       "UKR": "Ukraine|Ukraine|Ucrania", "NED": "Pays-Bas|Netherlands|Países Bajos", "SRB": "Serbie|Serbia|Serbia", "AUT": "Autriche|Austria|Austria"}
+ECSS = ("<style>.mt{background:#fff;border-radius:12px;margin:8px 0;padding:4px 12px;box-shadow:0 1px 2px #0000000d}.mt div{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:15px}"
+        ".mt div+div{border-top:1px solid #eef0ee}.mt .p{flex:1;min-width:0}.mt .p small{color:#5b6472}.mt .w{font-weight:800}.mt .g{display:flex;gap:10px;font-variant-numeric:tabular-nums}"
+        ".mt .g span{min-width:12px;text-align:center}.mt .g sup{font-size:10px;margin-left:1px}.mt .l .g{color:#5b6472}.mt a,.pl a{color:inherit}.mt .tbd{color:#5b6472}"
+        ".pl{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}.pl li{background:#fff;border-radius:10px;padding:8px 12px;font-size:15px}.pl small{color:#5b6472}"
+        ".tm{background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0}.tm h3{margin:0 0 4px}.tm p{margin:0;font-size:15px;line-height:1.6}.tm small{color:#5b6472}</style>")
+
+
+def event_pages(E, lang, urls, base_out, news, Q):
+    L, X = TX.get(lang, TX["en"]), EX.get(lang, EX["en"])
+    today, li = E.NOW.date(), {"fr": 0, "en": 1, "es": 2}.get(lang, 1)
+    top = {p["n"] for t in ("ATP", "WTA") for p in (Q.get(f"rk_{t}") or {}).get("list", [])}
+    evs = _events(Q, (today.year - 1, today.year, today.year + 1))
+    os.makedirs(os.path.join(base_out, "tournois"), exist_ok=True)
+
+    def who(p):
+        w = _who(p["n"], p.get("c"))
+        return f'<a href="../joueurs/{slug(p["n"])}.html">{w}</a>' if p["n"] in top else w
+
+    def rname(size, first):
+        if size in X["R"]:
+            return X["R"][size]
+        i = 1
+        while first > size:
+            first //= 2
+            i += 1
+        a, b = X["Rn"].split("|")
+        return (a if i == 1 else b).format(i=i)
+
+    def match(m):
+        out = ""
+        for p in m:
+            if not p["n"]:
+                out += f'<div><span class="p tbd">{X["tbd"]}</span></div>'
+                continue
+            g = "".join("<span>" + _e(x.split(":")[0]) + (f"<sup>{_e(x.split(':')[1])}</sup>" if ":" in x else "") + "</span>" for x in p["g"])
+            done = m[0]["w"] or m[1]["w"]
+            out += f'<div class="{"w" if p["w"] else "l" if done else ""}"><span class="p">{who(p)}{f" <small>({_e(p["s"])})</small>" if p["s"] else ""}{" ✓" if p["w"] else ""}</span><span class="g">{g}</span></div>'
+        return f'<div class="mt">{out}</div>'
+
+    for ev in evs:
+        rel = _href(ev)
+        if not rel:
+            continue
+        o = DRAWS[draws.key(ev, slug)]
+        n, cup = _name(ev["n"], L), ev["k"] == "United Cup"
+        t = "ATP + WTA" if cup else ev["t"]
+        live = _d(ev["d"]) <= today <= _d(ev["e"]) and not ev.get("w")
+        body = (CSS + ECSS + f'<section class="hero"><h1>{_e(n)} {ev["y"]}</h1><p>{_dates(ev, L)} · {_e(ev["l"].split(",")[0])} · {_e(_surf(ev["s"], L))}</p></section>'
+                f'<p class="meta">{_badge(t)} {_e(_cat(ev["k"], L))}{" <span class=live>● " + L["now"] + "</span>" if live else ""}</p>')
+        if ev.get("w"):
+            body += f'<div class="ev"><div class="wn">🏆 <b>{who({"n": ev["w"], "c": ev.get("wc")})}</b> <small>{L["bt"]} {_who(ev["f"], ev.get("fc"))} · {_e(ev.get("sc", ""))}</small></div></div>'
+        else:
+            prev = next((x for x in evs if x["y"] == ev["y"] - 1 and x["t"] == ev["t"] and x["n"] == ev["n"] and x.get("w")), None)
+            if prev:
+                body += f'<p>🏆 {X["hold"].format(y=prev["y"])} : <b>{who({"n": prev["w"], "c": prev.get("wc")})}</b></p>'
+        # tableau
+        dr = o.get("draw") or []
+        allp = {}
+        if dr:
+            first = dr[0][0]
+            cur = 0
+            for i, (_, ms) in enumerate(dr):
+                if any(m[0]["n"] and m[1]["n"] for m in ms):
+                    cur = i                            # tour le plus avancé dont une affiche est connue
+            body += (f'<h2>{X["draw"]}</h2>' + (f'<p class="meta">{X["live"]}</p>' if live else "")
+                     + '<div class="tabs" id="rt">' + "".join(f'<button{" class=on" if i == cur else ""} data-i="{i}">{rname(sz, first)}</button>' for i, (sz, _) in enumerate(dr)) + "</div>"
+                     + "".join(f'<div class="rd" data-i="{i}"{"" if i == cur else " hidden"}>{"".join(match(m) for m in ms)}</div>' for i, (_, ms) in enumerate(dr))
+                     + "<script>document.querySelectorAll('#rt button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#rt button').forEach(function(x){x.classList.toggle('on',x===b)});"
+                       "document.querySelectorAll('.rd').forEach(function(r){r.hidden=r.dataset.i!==b.dataset.i})}})</script>")
+            for _, ms in dr:
+                for m in ms:
+                    for p in m:
+                        if p["n"]:
+                            allp.setdefault(p["n"], p)
+        elif not cup:
+            body += f'<h2>{X["draw"]}</h2><p class="meta">{X["nodraw"]}</p>'
+        # inscrits
+        if o.get("teams"):
+            body += f'<h2>{X["teams"]}</h2>'
+            for tm in o["teams"]:
+                nat = NAT.get(tm["c"], "|".join([tm["c"]] * 3)).split("|")[li]
+                body += (f'<div class="tm"><h3>{flag(tm["c"])} {_e(nat)}</h3><p>' + " · ".join((f'<b>{who(p)}</b>' if i < 2 else who(p)) + (f' <small>n°{p["r"]}</small>' if p.get("r") else "")
+                                                                                              for i, p in enumerate(tm["p"])) + "</p></div>")
+        else:
+            body += f'<h2>{X["players_w"] if ev["t"] == "WTA" else X["players"]}</h2>'
+            sd = [p for p in o.get("seeds", []) if not p.get("x")]
+            if sd:
+                body += (f'<h3>{X["seeds"]}</h3>' + ("" if dr else f'<p class="meta">{X["proj"]}</p>') + f'<table class="st"><tr><th>#</th><th>{L["player_w"] if ev["t"] == "WTA" else L["player"]}</th><th class="n">{X["rank"]}</th></tr>'
+                         + "".join(f'<tr><td>{p["s"]}</td><td>{who(p)}</td><td class="n">{p["r"]}</td></tr>' for p in sd) + "</table>")
+            for k, lab in X["O"].items():
+                ps = (o.get("other") or {}).get(k)
+                if ps:
+                    body += f'<h3>{lab}</h3><ul class="pl">' + "".join(f"<li>{who(p)}</li>" for p in ps) + "</ul>"
+            if o.get("out"):
+                body += (f'<h3>{X["out"]}</h3><ul class="pl">' + "".join(f'<li>{who(p)}' + (f' <small>{X["rep"]} {_who(p["rn"], p.get("rc"))}</small>' if p.get("rn") else "") + "</li>" for p in o["out"]) + "</ul>")
+            if allp:
+                body += f'<h3>{X["all"]} ({len(allp)})</h3><ul class="pl">' + "".join(f"<li>{who(allp[k])}</li>" for k in sorted(allp, key=lambda z: z.split()[-1])) + "</ul>"
+            if not (sd or allp or o.get("other")):
+                body += f'<p class="meta">{X["nolist"]}</p>'
+        # actu : nom du tournoi ou ville
+        keys = [w for w in {ev["n"].lower(), n.lower(), ev["l"].split(",")[0].split("/")[0].strip().lower()} if len(w) > 4]
+        if cup:
+            keys = ["united cup"]
+        pn = [x for x in news if any(k in x["t"].lower() for k in keys)][:12] if _d(ev["e"]) >= today - dt.timedelta(days=7) else []
+        if pn:
+            body += f'<h2>{X["news"]}</h2>' + E.news_list(pn, lang, 12)
+        oth = next((x for x in evs if x["y"] == ev["y"] and x["n"] == ev["n"] and x["t"] != ev["t"] and _href(x)), None)
+        body += ("<p>" + (f'<a href="{_href(oth).split("/")[1]}">{X["other"].format(t=oth["t"])}</a> · ' if oth else "") + f'<a href="../calendrier.html">{L["cal_link"]}</a></p><p class="meta">{X["src"]}</p>')
+        ttl = X["title"].format(n=n, y=ev["y"], t=t)
+        ld = [{"@type": "SportsEvent", "name": f'{n} {ev["y"]}', "startDate": ev["d"], "endDate": ev["e"], "sport": "Tennis", "eventStatus": "https://schema.org/EventScheduled",
+               "location": {"@type": "Place", "name": ev["l"], "address": ev["l"]}}]
+        with open(os.path.join(base_out, rel), "w", encoding="utf-8") as f:
+            f.write(E.page(lang, rel, f'{ttl} | {E.CFG["name"]}', X["desc"].format(n=n, y=ev["y"], d=_dates(ev, L), l=ev["l"].split(",")[0]), body, "calendrier.html", ld=ld))
+        urls.append(E.CFG["site"] + E.lang_prefix(lang) + rel)
