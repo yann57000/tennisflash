@@ -11,6 +11,7 @@ import re
 import urllib.parse
 import urllib.request
 
+import demand
 import draws
 
 URL = "https://en.wikipedia.org/api/rest_v1/page/html/{}"
@@ -207,7 +208,18 @@ def parse_top10(raw):
     return out
 
 
-def update_players(data_dir, Q, offline, per_run=20):
+def _extra():
+    try:
+        return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra_players.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
+EXTRA = _extra()        # joueurs très recherchés hors du top 20 : [{n, c, t, w}]
+PAGED = set()           # joueurs qui ont une fiche
+
+
+def update_players(data_dir, Q, offline, per_run=30):
     path = os.path.join(data_dir, "players.json")
     try:
         cur = json.load(open(path, encoding="utf-8"))
@@ -217,6 +229,7 @@ def update_players(data_dir, Q, offline, per_run=20):
         return cur
     now = dt.datetime.now(dt.timezone.utc)
     ws = [p["w"] for t in ("ATP", "WTA") for p in (Q.get(f"rk_{t}") or {}).get("list", []) if p.get("w")]
+    ws += [x["w"] for x in EXTRA if x["w"] not in ws]
     want = ws          # (les pages « career statistics » n'ont plus de bilans face-à-face exploitables)
     for k in [k for k in cur if k not in want]:
         del cur[k]
@@ -459,7 +472,7 @@ def home(E, lang):
     cur = [x for x in evs if _d(x["d"]) <= today <= _d(x["e"]) + dt.timedelta(days=1)]
     nxt = [x for x in evs if _d(x["d"]) > today]
     nxt = [x for x in nxt if _d(x["d"]) <= _d(nxt[0]["d"]) + dt.timedelta(days=5)]          # toute la prochaine semaine de tournois
-    h = CSS + f'<h2>🎾 {L["week"]}</h2>'
+    h = CSS + demand.band(E, lang) + f'<h2>🎾 {L["week"]}</h2>'
     if cur:
         h += _evlist(cur, L, today)
         if len(cur) < 3 and nxt:
@@ -491,6 +504,10 @@ def pages(E, lang, urls, base_out, news=()):
     load_draws(E, Q)
     player_pages(E, lang, urls, base_out, news, Q)
     event_pages(E, lang, urls, base_out, news, Q)
+    import sys
+    me = sys.modules[__name__]
+    demand.live_page(E, me, lang, urls, base_out, _events(Q, (E.NOW.year, E.NOW.year + 1)))
+    demand.tv_page(E, me, lang, urls, base_out)
     L = TX.get(lang, TX["en"])
     today = E.NOW.date()
     site, pre, name = E.CFG["site"], E.lang_prefix(lang), E.CFG["name"]
@@ -640,7 +657,7 @@ CN = {"Italy": ("Italie", "Italia"), "Spain": ("Espagne", "España"), "Germany":
       "Romania": ("Roumanie", "Rumanía"), "Japan": ("Japon", "Japón"), "Switzerland": ("Suisse", "Suiza"), "Russia": ("Russie", "Rusia"),
       "Belarus": ("Biélorussie", "Bielorrusia"), "Great Britain": ("Grande-Bretagne", "Gran Bretaña"), "United Kingdom": ("Royaume-Uni", "Reino Unido"),
       "Greece": ("Grèce", "Grecia"), "Denmark": ("Danemark", "Dinamarca"), "Netherlands": ("Pays-Bas", "Países Bajos"), "Brazil": ("Brésil", "Brasil"),
-      "China": ("Chine", "China"), "Croatia": ("Croatie", "Croacia"), "Monaco": ("Monaco", "Mónaco"), "Chile": ("Chili", "Chile"), "Portugal": ("Portugal", "Portugal")}
+      "China": ("Chine", "China"), "Tunisia": ("Tunisie", "Túnez"), "Indonesia": ("Indonésie", "Indonesia"), "Bulgaria": ("Bulgarie", "Bulgaria"), "Latvia": ("Lettonie", "Letonia"), "Croatia": ("Croatie", "Croacia"), "Monaco": ("Monaco", "Mónaco"), "Chile": ("Chili", "Chile"), "Portugal": ("Portugal", "Portugal")}
 MFULL = "January February March April May June July August September October November December".split()
 
 
@@ -712,12 +729,19 @@ def player_pages(E, lang, urls, base_out, news, Q):
     players = [dict(p, t=t) for t in ("ATP", "WTA") for p in (Q.get(f"rk_{t}") or {}).get("list", [])]
     if not players:
         return
+    inside = {p["n"] for p in players}
+    for x in EXTRA:
+        ib = (PL.get(x["w"]) or {}).get("ib")
+        if ib and x["n"] not in inside:
+            m = re.search(r"No\.?\s*(\d+)", _ib(ib, "Current ranking", "singles") or "")
+            players.append(dict(x, r=int(m.group(1)) if m else 0, p=0, x=1))
+    PAGED.update(p["n"] for p in players)
     os.makedirs(os.path.join(base_out, "joueurs"), exist_ok=True)
     pairs = _pairs(PL, players)
     by_name = {p["n"]: p for p in players}
     surname = lambda n: n.split()[-1]
     card = lambda p, pre_: (f'<a class="card" href="{pre_}{slug(p["n"])}.html"><div class="av"><i>{flag(p["c"]) or "🎾"}</i><b>{_e("".join(w[0] for w in p["n"].split()[:2]).upper())}</b></div>'
-                            f'<div><i>{p["t"]} · n°{p["r"]}</i><b>{_e(p["n"])}</b></div></a>')
+                            f'<div><i>{p["t"]}{f" · n°{p["r"]}" if p["r"] else ""}</i><b>{_e(p["n"])}</b></div></a>')
     evs = _events(Q, (today.year - 1, today.year))
     season = today.year if any(x.get("w") and x["d"][:4] == str(today.year) for x in evs) else today.year - 1
 
@@ -770,11 +794,11 @@ def player_pages(E, lang, urls, base_out, news, Q):
         sn = surname(p["n"]).lower()
         pn = [n for n in news if re.search(r"\b" + re.escape(sn) + r"\b", n["t"].lower())][:20]
         newsb = f'<h2>{L["news"]}</h2>' + E.news_list(pn, lang, 20) if pn else ""
-        others = "".join(card(q, "") for q in players if q["t"] == p["t"] and q is not p)
+        others = "".join(card(q, "") for q in players if q["t"] == p["t"] and q is not p and not q.get("x"))
         leg = f'<p><a href="../legends/{LEG[p["n"]]}.html">{L["legend"]}</a></p>' if p["n"] in LEG else ""
         hero_av = f'<div class="av"><i>{flag(p["c"]) or "🎾"}</i><b>{_e("".join(w[0] for w in p["n"].split()[:2]).upper())}</b></div>'
         body = (CSS + PCSS + f'<section class="hero"><div class="ph">{hero_av}<div><h1>{_e(p["n"])}</h1><p>{flag(p["c"])} {_e(country)} · {_badge(p["t"])} '
-                f'{L["rank"].format(r=p["r"], p=format(p["p"], ",").replace(",", " "))}</p></div></div></section>'
+                f'{L["rank"].format(r=p["r"], p=format(p["p"], ",").replace(",", " ")) if p["p"] else (L["rank"].split(" · ")[0].format(r=p["r"]) if p["r"] else "")}</p></div></div></section>'
                 + (f'<h2>{L["id"]}</h2><table class="st">{idt}</table>' if idt else "")
                 + (f'<h2>{L["pal"]}</h2><table class="st">{pal}</table>' if pal else "")
                 + (f'<h3>{L["gs"]}</h3><table class="st">{gs}</table>' if gs else "")
@@ -783,6 +807,8 @@ def player_pages(E, lang, urls, base_out, news, Q):
         rel = f'joueurs/{slug(p["n"])}.html'
         title = L["title"].format(n=p["n"], s=name)
         desc = L["desc"].format(n=p["n"], c=country or p["c"], r=p["r"])
+        if not p["r"]:
+            desc = re.sub(r",[^,:]*(?=\s?:)", "", desc, count=1)
         ld = [{"@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": p["n"], "jobTitle": "Tennis player",
                **({"nationality": {"@type": "Country", "name": country}} if country else {}),
                **({"sameAs": [WIKI.format(p["w"])]} if p.get("w") else {})}}]
@@ -794,7 +820,10 @@ def player_pages(E, lang, urls, base_out, news, Q):
     def top(k):
         lst = sorted(((ED[p["n"]]["s"].get(k, 0), p) for p in players if p["n"] in ED), key=lambda x: -x[0])[:6]
         return "".join(f'<tr><td>{_badge(p["t"])} <a href="joueurs/{slug(p["n"])}.html">{_who(p["n"], p["c"])}</a></td><td class="n">{v}/10</td></tr>' for v, p in lst)
-    grids = "".join(f'<h2>{_badge(t)} {T["rk"].format(t=t)}</h2><div class="grid">' + "".join(card(p, "joueurs/") for p in players if p["t"] == t) + "</div>" for t in ("ATP", "WTA"))
+    grids = "".join(f'<h2>{_badge(t)} {T["rk"].format(t=t)}</h2><div class="grid">' + "".join(card(p, "joueurs/") for p in players if p["t"] == t and not p.get("x")) + "</div>" for t in ("ATP", "WTA"))
+    ex = [p for p in players if p.get("x")]
+    if ex:
+        grids += f'<h2>{ {"fr": "Aussi très recherchés", "es": "También muy buscados"}.get(lang, "Also widely searched") }</h2><div class="grid">' + "".join(card(p, "joueurs/") for p in ex) + "</div>"
     best = (f'<div class="ggrid"><div class="gcard"><h3>🚀 {L["best_srv"]}</h3><table class="st">{top("srv")}</table></div>'
             f'<div class="gcard"><h3>🎯 {L["best_ret"]}</h3><table class="st">{top("ret")}</table></div></div><p class="meta">{L["best_note"]}</p>')
     riv = ""
@@ -867,7 +896,7 @@ ECSS = ("<style>.mt{background:#fff;border-radius:12px;margin:8px 0;padding:4px 
 def event_pages(E, lang, urls, base_out, news, Q):
     L, X = TX.get(lang, TX["en"]), EX.get(lang, EX["en"])
     today, li = E.NOW.date(), {"fr": 0, "en": 1, "es": 2}.get(lang, 1)
-    top = {p["n"] for t in ("ATP", "WTA") for p in (Q.get(f"rk_{t}") or {}).get("list", [])}
+    top = PAGED
     evs = _events(Q, (today.year - 1, today.year, today.year + 1))
     os.makedirs(os.path.join(base_out, "tournois"), exist_ok=True)
 

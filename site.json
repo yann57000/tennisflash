@@ -202,8 +202,16 @@
     "label": "Actu"
    },
    {
+    "href": "direct.html",
+    "label": "Direct"
+   },
+   {
     "href": "open-australie-2027.html",
     "label": "Open d'Australie"
+   },
+   {
+    "href": "tennis-tv.html",
+    "label": "Où regarder"
    },
    {
     "href": "calendrier.html",
@@ -244,8 +252,16 @@
     "label": "News"
    },
    {
+    "href": "direct.html",
+    "label": "Live"
+   },
+   {
     "href": "open-australie-2027.html",
     "label": "Australian Open"
+   },
+   {
+    "href": "tennis-tv.html",
+    "label": "Where to watch"
    },
    {
     "href": "calendrier.html",
@@ -286,8 +302,16 @@
     "label": "Noticias"
    },
    {
+    "href": "direct.html",
+    "label": "En vivo"
+   },
+   {
     "href": "open-australie-2027.html",
     "label": "Abierto de Australia"
+   },
+   {
+    "href": "tennis-tv.html",
+    "label": "Dónde ver"
    },
    {
     "href": "calendrier.html",
