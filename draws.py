@@ -15,6 +15,7 @@ import urllib.request
 RAW = "https://en.wikipedia.org/w/index.php?title={}&action=raw"
 MON = {m: i + 1 for i, m in enumerate("January February March April May June July August September October November December".split())}
 MAX_GET = 40
+VERSION = 2             # à augmenter quand la lecture change : tout est relu une fois
 
 
 # ---------------------------------------------------------------- lecture du wikitexte
@@ -302,7 +303,7 @@ def update(data_dir, evs, today, offline, slug, ua):
         wait = 0.2 if near else 6 if a > today else 24 * 30
         if ev["k"] == "United Cup" and (not o.get("teams") or any("g" not in p for t in o["teams"] for p in t["p"])):
             wait = 0
-        if o.get("ts") and now - dt.datetime.fromisoformat(o["ts"]) < dt.timedelta(hours=wait):
+        if o.get("v") == VERSION and o.get("ts") and now - dt.datetime.fromisoformat(o["ts"]) < dt.timedelta(hours=wait):
             continue
         todo.append((not near, a < today, a, k, ev))
     cache, n = {}, 0
@@ -347,7 +348,7 @@ def update(data_dir, evs, today, offline, slug, ua):
             print(f'   tournoi {k} : {len(o.get("seeds", []))} têtes de série, {len(o.get("teams", []))} équipes, tours {[(s, len(m)) for s, m in o.get("draw", [])]}')
         except Exception as ex:
             print("   tournoi", k, repr(ex)[:200])
-        o["ts"] = now.isoformat()
+        o["ts"], o["v"] = now.isoformat(), VERSION
         cur[k] = o
     with open(path, "w", encoding="utf-8") as f:
         json.dump(cur, f, ensure_ascii=False, separators=(",", ":"))

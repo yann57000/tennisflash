@@ -972,3 +972,71 @@ def event_pages(E, lang, urls, base_out, news, Q):
         with open(os.path.join(base_out, rel), "w", encoding="utf-8") as f:
             f.write(E.page(lang, rel, f'{ttl} | {E.CFG["name"]}', X["desc"].format(n=n, y=ev["y"], d=_dates(ev, L), l=ev["l"].split(",")[0]), body, "calendrier.html", ld=ld))
         urls.append(E.CFG["site"] + E.lang_prefix(lang) + rel)
+
+
+# ---------------------------------------------------------------- « Ça buzz » : joueurs et tournois les plus repris
+
+BZ = {"fr": ("Ça buzz en ce moment", "{n} médias en parlent"), "en": ("Trending now", "{n} outlets covering it"), "es": ("Lo más comentado", "{n} medios lo cuentan")}
+BCSS = ("<style>.buzz{margin:16px 0;background:#123d2a;border-radius:16px;padding:14px 16px;color:#fff}.buzz h2{margin:0 0 4px;font-size:19px;color:#d7f64a}.buzz ol{list-style:none;margin:0;padding:0;counter-reset:b}"
+        ".buzz li{counter-increment:b;border-top:1px solid #ffffff1f}.buzz li:first-child{border:0}.buzz a{display:grid;grid-template-columns:22px 1fr auto;column-gap:6px;padding:9px 0;color:#fff;text-decoration:none}"
+        ".buzz a:before{content:counter(b);font-weight:800;color:#d7f64a}.buzz b{font-size:15.5px}.buzz i{font-style:normal;font-size:12px;color:#d7f64a;align-self:center}"
+        ".buzz a span{grid-column:2/4;font-size:14px;line-height:1.35;color:#d5e2da;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}</style>")
+
+
+def _topics(E, Q, lang):
+    """{nom affiché: expression à chercher dans les titres}"""
+    names = [p["n"] for t in ("ATP", "WTA") for p in (Q.get(f"rk_{t}") or {}).get("list", [])]
+    for o in DRAWS.values():
+        names += [p["n"] for p in o.get("seeds", [])] + [p["n"] for ms in (o.get("draw") or []) for m in ms[1] for p in m if p["n"]]
+        names += [p["n"] for t in o.get("teams", []) for p in t["p"]]
+    try:
+        names += [p["name"] for p in json.load(open(os.path.join(E.ROOT, "people.json"), encoding="utf-8")).get("legends", [])]
+    except (OSError, ValueError):
+        pass
+    fam = {}
+    for n in dict.fromkeys(names):
+        fam.setdefault(E.norm(n).split()[-1], []).append(n)
+    out = {}
+    for last, ns in fam.items():
+        for n in ns:                      # nom de famille seul s'il est unique et assez long, sinon nom complet
+            out[n] = E.norm(n if len(ns) > 1 or len(last) < 5 else last)
+    L = TX.get(lang, TX["en"])
+    today = E.NOW.date()
+    for ev in _events(Q, (today.year, today.year + 1)):
+        if abs((_d(ev["d"]) - today).days) <= 40 and ev["k"] in ("United Cup", "Grand Slam", "ATP Finals", "WTA Finals", "ATP 1000", "WTA 1000"):
+            out[_name(ev["n"], L)] = E.norm(_name(ev["n"], L))
+    out["Six Kings Slam"] = "six kings"
+    out[{"fr": "Coupe Davis", "es": "Copa Davis"}.get(lang, "Davis Cup")] = {"fr": "coupe davis", "es": "copa davis"}.get(lang, "davis cup")
+    return out
+
+
+def buzz(E, news, lang, hours=24, need=3, top=4):
+    try:
+        Q = update(E.DATA, True)
+        recent = [(n, " " + re.sub(r"[^a-z0-9]+", " ", E.norm(n["t"])) + " ") for n in news
+                  if dt.datetime.fromisoformat(n["d"]) >= E.NOW - dt.timedelta(hours=hours)]
+        une = (E.headline(news)[0] or {})
+        ut = " " + re.sub(r"[^a-z0-9]+", " ", E.norm(une.get("t", ""))) + " "
+        found = []
+        for lab, k in _topics(E, Q, lang).items():
+            k = " " + re.sub(r"[^a-z0-9]+", " ", k).strip() + " "
+            hit = [n for n, x in recent if k in x]
+            ns = len({n["s"] for n in hit})
+            if ns >= need and k not in ut:                      # le sujet « À la une » est déjà affiché juste en dessous
+                fresh = sum(1 for n in hit if dt.datetime.fromisoformat(n["d"]) > E.NOW - dt.timedelta(hours=6))
+                found.append((ns * 2 + fresh + len(hit) * .5, ns, lab, hit))
+        li, used = "", {une.get("u")}
+        shown = 0
+        for _, ns, lab, hit in sorted(found, key=lambda x: (-x[0], x[2])):
+            left = [n for n in hit if n["u"] not in used]
+            if len(left) < 2 or shown >= top:                   # même histoire qu'un sujet déjà affiché
+                continue
+            n = sorted(left, key=lambda n: (len(n["t"]) > 110, -dt.datetime.fromisoformat(n["d"]).timestamp()))[0]
+            used.update(x["u"] for x in hit)
+            shown += 1
+            ttl = re.sub(r"^(ATP|WTA|ITF)\s*>\s*", "", n["t"])
+            li += f'<li><a href="{_e(n["u"])}" target="_blank" rel="noopener"><b>{_e(lab)}</b><i>{BZ.get(lang, BZ["en"])[1].format(n=ns)}</i><span>{_e(ttl)}</span></a></li>'
+        return BCSS + f'<section class="buzz"><h2>🔥 {BZ.get(lang, BZ["en"])[0]}</h2><ol>{li}</ol></section>' if li else ""
+    except Exception as ex:
+        print("   buzz :", repr(ex)[:200])
+        return ""

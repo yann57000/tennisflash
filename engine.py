@@ -900,6 +900,7 @@ def build(offline=False):
                 + (f'<div class="facts">{facts}</div>' if facts else "")
                 + H.get("extra_html", "")
                 + (EXT.home(sys.modules[__name__], lang) if EXT else "")
+                + (EXT.buzz(sys.modules[__name__], news, lang) if hasattr(EXT, "buzz") else "")
                 + une_card(news, lang)
                 + f'<h2>{L["latest"]}</h2><p class="meta">{len(news)} {L["articles"]} · {L["updated"]} <span data-upd="{NOW.isoformat()}">{NOW.astimezone(tz()):%H:%M}</span></p>{tabs}'
                 + news_list(news, lang, 250) + f'<p class="meta" style="margin-top:14px">{L["src"]}</p>' + tabs_js())
