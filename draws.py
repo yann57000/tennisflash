@@ -65,6 +65,7 @@ def template_at(w, i):
 
 def person(c):
     """(nom, code pays) d'une cellule ou d'une puce"""
+    c = re.sub(r"\{\{\s*[Ss]ort ?name\s*\|([^|{}]+)\|([^|{}]+)[^{}]*\}\}", r"[[\1 \2]]", c)
     m = re.search(r"\{\{\s*[Ff]lag[^{}|]*\|\s*([A-Z]{3})\b", c) or re.search(r"\{\{\s*([A-Z]{3})\s*(?:\|[^{}]*)?\}\}", c)
     code = m.group(1) if m else ""
     m = next((x for x in re.finditer(r"\[\[([^\]|]+)(?:\|([^\]]*))?\]\]", c) if not re.match(r"\s*(File|Image|Category):", x.group(1), re.I)), None)
@@ -220,6 +221,7 @@ def parse_entries(w, tour):
                 continue
             if drop:
                 m = re.split(r"replaced by", ln, maxsplit=1)
+                n, c = person(m[0])
                 rep = person(m[1]) if len(m) > 1 else ("", "")
                 out["out"].append({"n": n, "c": c, "rn": rep[0], "rc": rep[1]})
             elif cur:
@@ -238,15 +240,20 @@ def parse_teams(w):
     for i in [m.start() for m in re.finditer(r"\{\|", w)]:
         out = []
         for r in table_rows(w[i:w.find("\n|}", i)]):
-            code = next((person(c)[1] for c in r if person(c)[1]), "")
+            code = next((person(c)[1] for c in r if person(c)[1]), "") or next((c for c in r if re.fullmatch(r"[A-Z]{3}", c)), "")
             pl = []
             for c in r:
-                m = re.search(r"\[\[([^\]|]+)", c)
-                if m and not re.search(r"\bCup\b|\bteam\b|\d{4}|Arena|File:", m.group(1)):
+                c2 = re.sub(r"\{\{\s*[Ss]ort ?name\s*\|([^|{}]+)\|([^|{}]+)[^{}]*\}\}", r"[[\1 \2]]", c)
+                m = re.search(r"\[\[([^\]|]+)", c2)
+                if m and not re.search(r"\bCup\b|\bteam\b|\d{4}|Arena|File:|United States|Czech Rep|Great Brit|Switz", m.group(1)):
                     n = person(c)[0]
-                    rk = re.search(r"\]\]\D{0,12}(\d{1,4})", c)
+                    rk = re.search(r"\]\]\D{0,12}(\d{1,4})", c2)
                     if " " in n:
                         pl.append({"n": n, "r": rk.group(1) if rk else ""})
+                elif pl and not pl[-1]["r"]:
+                    rk = re.match(r"\D{0,12}(\d{1,4})\b", re.sub(r"\{\{[^{}|]*\|", "", c))      # classement dans la colonne suivante
+                    if rk:
+                        pl[-1]["r"] = rk.group(1)
             if code and len(pl) >= 3:
                 out.append({"c": code, "p": pl})
         if len(out) > len(best):
@@ -295,6 +302,8 @@ def update(data_dir, evs, today, offline, slug, ua):
             continue
         near = a - dt.timedelta(days=4) <= today <= b + dt.timedelta(days=2)
         wait = 0.2 if near else 6 if a > today else 24 * 30
+        if ev["k"] == "United Cup" and not o.get("teams"):
+            wait = 0
         if o.get("ts") and now - dt.datetime.fromisoformat(o["ts"]) < dt.timedelta(hours=wait):
             continue
         todo.append((not near, a < today, a, k, ev))
@@ -321,6 +330,9 @@ def update(data_dir, evs, today, offline, slug, ua):
             if main:
                 if ev["k"] == "United Cup":
                     o["teams"] = parse_teams(main) or o.get("teams", [])
+                    if not o["teams"]:
+                        i = main.find("Shelton")
+                        print("   équipes non lues :", repr(main[max(0, i - 900):i + 900]))
                 en = parse_entries(main, ev["t"])
                 if en["seeds"] or en["other"]:
                     o.update(en)
