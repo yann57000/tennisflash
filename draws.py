@@ -66,6 +66,7 @@ def template_at(w, i):
 def person(c):
     """(nom, code pays) d'une cellule ou d'une puce"""
     c = re.sub(r"\{\{\s*[Ss]ort ?name\s*\|([^|{}]+)\|([^|{}]+)[^{}]*\}\}", r"[[\1 \2]]", c)
+    c = re.sub(r"\{\{\s*(?:ill|interlanguage link|ill-wd)\s*\|([^|{}=]+)[^{}]*\}\}", r"[[\1]]", c, flags=re.I)      # joueur sans page en anglais
     m = re.search(r"\{\{\s*[Ff]lag[^{}|]*\|\s*([A-Z]{3})\b", c) or re.search(r"\{\{\s*([A-Z]{3})\s*(?:\|[^{}]*)?\}\}", c)
     code = m.group(1) if m else ""
     m = next((x for x in re.finditer(r"\[\[([^\]|]+)(?:\|([^\]]*))?\]\]", c) if not re.match(r"\s*(File|Image|Category):", x.group(1), re.I)), None)
