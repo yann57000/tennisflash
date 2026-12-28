@@ -254,6 +254,8 @@ def parse_teams(w):
                     rk = re.match(r"\D{0,12}(\d{1,4})\b", re.sub(r"\{\{[^{}|]*\|", "", c))      # classement dans la colonne suivante
                     if rk:
                         pl[-1]["r"] = rk.group(1)
+            for p in pl[2:]:
+                p["r"] = ""                    # classement donné seulement pour les deux n°1 (sinon : appel de note)
             if code and len(pl) >= 3:
                 out.append({"c": code, "p": pl})
         if len(out) > len(best):
@@ -302,7 +304,7 @@ def update(data_dir, evs, today, offline, slug, ua):
             continue
         near = a - dt.timedelta(days=4) <= today <= b + dt.timedelta(days=2)
         wait = 0.2 if near else 6 if a > today else 24 * 30
-        if ev["k"] == "United Cup" and not o.get("teams"):
+        if ev["k"] == "United Cup" and (not o.get("teams") or any(p["r"] for t in o["teams"] for p in t["p"][2:])):
             wait = 0
         if o.get("ts") and now - dt.datetime.fromisoformat(o["ts"]) < dt.timedelta(hours=wait):
             continue
