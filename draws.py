@@ -241,21 +241,16 @@ def parse_teams(w):
         out = []
         for r in table_rows(w[i:w.find("\n|}", i)]):
             code = next((person(c)[1] for c in r if person(c)[1]), "") or next((c for c in r if re.fullmatch(r"[A-Z]{3}", c)), "")
+            i0 = next((k for k, c in enumerate(r) if k > 1 and " " in person(c)[0] and re.search(r"\[\[|[Ss]ort ?name", c)
+                       and not re.search(r"\bCup\b|\bteam\b|\d{4}|Arena|File:", c.split("]]")[0])), None)
             pl = []
-            for c in r:
-                c2 = re.sub(r"\{\{\s*[Ss]ort ?name\s*\|([^|{}]+)\|([^|{}]+)[^{}]*\}\}", r"[[\1 \2]]", c)
-                m = re.search(r"\[\[([^\]|]+)", c2)
-                if m and not re.search(r"\bCup\b|\bteam\b|\d{4}|Arena|File:|United States|Czech Rep|Great Brit|Switz", m.group(1)):
-                    n = person(c)[0]
-                    rk = re.search(r"\]\]\D{0,12}(\d{1,4})", c2)
-                    if " " in n:
-                        pl.append({"n": n, "r": rk.group(1) if rk else ""})
-                elif pl and not pl[-1]["r"]:
-                    rk = re.match(r"\D{0,12}(\d{1,4})\b", re.sub(r"\{\{[^{}|]*\|", "", c))      # classement dans la colonne suivante
-                    if rk:
-                        pl[-1]["r"] = rk.group(1)
-            for p in pl[2:]:
-                p["r"] = ""                    # classement donné seulement pour les deux n°1 (sinon : appel de note)
+            # colonnes : n°1 ATP, class., n°1 WTA, class., n°2 ATP, n°2 WTA, double ATP, double WTA
+            for off, g, ro in ((0, "A", 1), (2, "W", 3), (4, "A", 0), (5, "W", 0), (6, "A", 0), (7, "W", 0)) if i0 is not None else ():
+                n = person(r[i0 + off])[0] if i0 + off < len(r) else ""
+                if len(n) < 4 or not re.search(r"[^\W\d]", n):
+                    continue
+                rk = re.search(r"\d{1,4}", re.sub(r"\{\{[^{}|]*\|", "", r[i0 + ro])) if ro and i0 + ro < len(r) else None
+                pl.append({"n": n, "r": rk.group(0) if rk else "", "g": g})
             if code and len(pl) >= 3:
                 out.append({"c": code, "p": pl})
         if len(out) > len(best):
@@ -304,7 +299,7 @@ def update(data_dir, evs, today, offline, slug, ua):
             continue
         near = a - dt.timedelta(days=4) <= today <= b + dt.timedelta(days=2)
         wait = 0.2 if near else 6 if a > today else 24 * 30
-        if ev["k"] == "United Cup" and (not o.get("teams") or any(p["r"] for t in o["teams"] for p in t["p"][2:])):
+        if ev["k"] == "United Cup" and (not o.get("teams") or any("g" not in p for t in o["teams"] for p in t["p"])):
             wait = 0
         if o.get("ts") and now - dt.datetime.fromisoformat(o["ts"]) < dt.timedelta(hours=wait):
             continue

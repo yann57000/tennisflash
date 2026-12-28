@@ -327,6 +327,9 @@ CSS = ("<style>.tb{display:inline-block;font-size:10px;font-weight:800;padding:1
        ".ev b{font:800 17px 'Inter Tight',Inter,sans-serif}.ev .meta{margin:2px 0 0}.ev .wn{margin-top:4px;font-size:15px}.live{color:#c62828;font-weight:800;font-size:12px;text-transform:uppercase}"
        ".cal td:first-child{white-space:nowrap;color:#5b6472;font-size:13px}.cal small{color:#5b6472}.st td.n{text-align:right;font-variant-numeric:tabular-nums}"
        "a.evl{display:block;color:inherit;text-decoration:none}a.evl:active{background:#f3f8d8}.ev .go{display:block;margin-top:6px;font-size:14px;font-weight:700;color:#1f6b41}"
+       ".el{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px #0000000d;margin:8px 0}.eg{padding:10px 14px 4px}.eg:not(:first-child){border-top:1px solid #e3e7e3}"
+       ".er{display:flex;align-items:center;gap:10px;padding:8px 14px;color:inherit;text-decoration:none}a.er:active{background:#f3f8d8}.er+.er{border-top:1px solid #f0f2f0}"
+       ".en{flex:1;min-width:0}.en b{display:block;font-size:15px;line-height:1.25}.er small{display:block;color:#5b6472;font-size:12.5px;font-weight:400}.ed{text-align:right;font-size:13px;font-weight:600;white-space:nowrap}.ed i{font-style:normal}.ec{color:#1f6b41;font-size:20px;width:8px}"
        ".slam td{background:#fbfde9}.fl{margin-right:4px}</style>")
 
 
@@ -416,6 +419,25 @@ def _evcard(ev, L, today):
             f'<p class="meta">{_dates(ev, L)} · {_e(ev["l"].split(",")[0])} · {_e(_cat(ev["k"], L))} · {_e(_surf(ev["s"], L))}</p>{win}{f'<span class="go">{L["go"]} →</span>' if u else ""}</{"a" if u else "div"}>')
 
 
+def _evlist(evs, L, today):
+    """liste compacte : une seule carte, rangée par circuit (ATP + WTA, ATP, WTA)"""
+    out = ""
+    for lab, test in (("ATP + WTA", lambda x: x["k"] == "United Cup"), ("ATP", lambda x: x["t"] == "ATP" and x["k"] != "United Cup"), ("WTA", lambda x: x["t"] == "WTA")):
+        rows = ""
+        for ev in filter(test, evs):
+            u = _href(ev)
+            live = _d(ev["d"]) <= today <= _d(ev["e"]) and not ev.get("w")
+            cat = "" if ev["k"] == "United Cup" else _e(_cat(ev["k"], L))
+            sub = f'🏆 {_who(ev["w"], ev.get("wc"))}' if ev.get("w") else f'{_e(ev["l"].split(",")[0])} · {_e(_surf(ev["s"], L))}'
+            when = f'<i class="live">● {L["now"]}</i>' if live else _dates(ev, L)
+            body = (f'<span class="en"><b>{_e(_name(ev["n"], L))}</b><small>{sub}</small></span>'
+                    f'<span class="ed">{when}<small>{cat}</small></span><span class="ec">{"›" if u else ""}</span>')
+            rows += f'<a class="er" href="{u}">{body}</a>' if u else f'<div class="er">{body}</div>'
+        if rows:
+            out += f'<div class="eg">{_badge(lab)}</div>{rows}'
+    return f'<div class="el">{out}</div>' if out else ""
+
+
 def _mini(Q, t, L, n=5):
     rk = Q.get(f"rk_{t}") or {}
     rows = "".join(f'<tr><td>{p["r"]}</td><td><a href="joueurs/{slug(p["n"])}.html">{_who(p["n"], p["c"])}</a></td><td class="n">{p["p"]:,}</td></tr>'.replace(",", " ") for p in rk.get("list", [])[:n])
@@ -435,14 +457,15 @@ def home(E, lang):
     today = E.NOW.date()
     evs = _events(Q, (today.year - 1, today.year, today.year + 1))
     cur = [x for x in evs if _d(x["d"]) <= today <= _d(x["e"]) + dt.timedelta(days=1)]
-    nxt = [x for x in evs if _d(x["d"]) > today][:4]
+    nxt = [x for x in evs if _d(x["d"]) > today]
+    nxt = [x for x in nxt if _d(x["d"]) <= _d(nxt[0]["d"]) + dt.timedelta(days=5)]          # toute la prochaine semaine de tournois
     h = CSS + f'<h2>🎾 {L["week"]}</h2>'
     if cur:
-        h += "".join(_evcard(x, L, today) for x in cur)
+        h += _evlist(cur, L, today)
         if len(cur) < 3 and nxt:
-            h += f'<h3>{L["upcoming"]}</h3>' + "".join(_evcard(x, L, today) for x in nxt[:2])
+            h += f'<h3>{L["upcoming"]}</h3>' + _evlist(nxt, L, today)
     else:
-        h += f'<p class="meta">{L["next"]}</p>' + "".join(_evcard(x, L, today) for x in nxt)
+        h += f'<p class="meta">{L["next"]}</p>' + _evlist(nxt, L, today)
     h += f'<p><a href="calendrier.html">{L["cal_link"]}</a></p>'
     return h
 
@@ -836,8 +859,9 @@ NAT = {"USA": "États-Unis|United States|Estados Unidos", "CZE": "Tchéquie|Czec
 ECSS = ("<style>.mt{background:#fff;border-radius:12px;margin:8px 0;padding:4px 12px;box-shadow:0 1px 2px #0000000d}.mt div{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:15px}"
         ".mt div+div{border-top:1px solid #eef0ee}.mt .p{flex:1;min-width:0}.mt .p small{color:#5b6472}.mt .w{font-weight:800}.mt .g{display:flex;gap:10px;font-variant-numeric:tabular-nums}"
         ".mt .g span{min-width:12px;text-align:center}.mt .g sup{font-size:10px;margin-left:1px}.mt .l .g{color:#5b6472}.mt a,.pl a{color:inherit}.mt .tbd{color:#5b6472}"
-        ".pl{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}.pl li{background:#fff;border-radius:10px;padding:8px 12px;font-size:15px}.pl small{color:#5b6472}"
-        ".tm{background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0}.tm h3{margin:0 0 4px}.tm p{margin:0;font-size:15px;line-height:1.6}.tm small{color:#5b6472}</style>")
+        ".pl{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.pl li{background:#fff;border-radius:10px;padding:7px 10px;font-size:14px}.pl small{color:#5b6472}"
+        ".tms{background:#fff;border-radius:14px;box-shadow:0 1px 2px #0000000d;margin:8px 0}.th,.tm>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}.th{padding:8px 14px}"
+        ".tm{padding:8px 14px 10px;border-top:1px solid #e3e7e3}.tm h3{margin:0 0 2px;font-size:15px}.tm ul{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.3}.tm li{padding:2px 0;color:#3c4650}.tm li:first-child{font-weight:700;color:#141a1f}.tm a{color:inherit;text-decoration-color:#9bb8a6}.tm small{color:#5b6472;font-weight:400}.tm .fl{display:none}</style>")
 
 
 def event_pages(E, lang, urls, base_out, news, Q):
@@ -880,8 +904,8 @@ def event_pages(E, lang, urls, base_out, news, Q):
         n, cup = _name(ev["n"], L), ev["k"] == "United Cup"
         t = "ATP + WTA" if cup else ev["t"]
         live = _d(ev["d"]) <= today <= _d(ev["e"]) and not ev.get("w")
-        body = (CSS + ECSS + f'<section class="hero"><h1>{_e(n)} {ev["y"]}</h1><p>{_dates(ev, L)} · {_e(ev["l"].split(",")[0])} · {_e(_surf(ev["s"], L))}</p></section>'
-                f'<p class="meta">{_badge(t)} {_e(_cat(ev["k"], L))}{" <span class=live>● " + L["now"] + "</span>" if live else ""}</p>')
+        body = (CSS + ECSS + f'<section class="hero"><h1>{_e(n)} {ev["y"]}</h1><p>{_dates(ev, L)} · {_e(ev["l"].split(",")[0])} · {_e(_surf(ev["s"], L))}{"" if cup else " · " + _e(_cat(ev["k"], L))}</p></section>'
+                + (f'<p class="meta"><span class="live">● {L["now"]}</span></p>' if live else ""))
         if ev.get("w"):
             body += f'<div class="ev"><div class="wn">🏆 <b>{who({"n": ev["w"], "c": ev.get("wc")})}</b> <small>{L["bt"]} {_who(ev["f"], ev.get("fc"))} · {_e(ev.get("sc", ""))}</small></div></div>'
         else:
@@ -911,11 +935,12 @@ def event_pages(E, lang, urls, base_out, news, Q):
             body += f'<h2>{X["draw"]}</h2><p class="meta">{X["nodraw"]}</p>'
         # inscrits
         if o.get("teams"):
-            body += f'<h2>{X["teams"]}</h2>'
+            body += f'<h2>{X["teams"]}</h2><div class="tms"><div class="th"><span>{_badge("ATP")}</span><span>{_badge("WTA")}</span></div>'
             for tm in o["teams"]:
                 nat = NAT.get(tm["c"], "|".join([tm["c"]] * 3)).split("|")[li]
-                body += (f'<div class="tm"><h3>{flag(tm["c"])} {_e(nat)}</h3><p>' + " · ".join((f'<b>{who(p)}</b>' if i < 2 else who(p)) + (f' <small>n°{p["r"]}</small>' if p.get("r") else "")
-                                                                                              for i, p in enumerate(tm["p"])) + "</p></div>")
+                col = lambda g: "<ul>" + "".join("<li>" + who(p) + (f' <small>{p["r"]}</small>' if p.get("r") else "") + "</li>" for i, p in enumerate(tm["p"]) if p.get("g", "AW"[i % 2]) == g) + "</ul>"
+                body += f'<div class="tm"><h3>{flag(tm["c"])} {_e(nat)}</h3><div>{col("A")}{col("W")}</div></div>'
+            body += "</div>"
         else:
             body += f'<h2>{X["players_w"] if ev["t"] == "WTA" else X["players"]}</h2>'
             sd = [p for p in o.get("seeds", []) if not p.get("x")]
