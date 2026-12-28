@@ -96,6 +96,9 @@ def tidy(n, lang):
         return None
     if any(norm(b) in norm(t) for b in CFG.get("block", [])):
         return None
+    bl = CFG.get("block_lang", {}).get(lang, {})       # filtre propre à une langue (ex. sites de paris en italien)
+    if any(b in norm(n.get("s") or "") for b in bl.get("src", [])) or any(b in norm(t) for b in bl.get("title", [])):
+        return None
     rx = CFG.get("must_re", {}).get(lang)              # expression exacte : voir must_re dans site.json
     if rx and not re.search(rx, t):
         return None
