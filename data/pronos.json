@@ -1,0 +1,9 @@
+{
+ "_aide": "Pronos du soir (français). 'days' : le plus récent en tête, rempli chaque soir par la rédaction automatique. 'affiliate' : remplir url (et label) pour afficher un lien partenaire sous chaque prono ; laisser vide pour ne rien afficher.",
+ "affiliate": {
+  "url": "",
+  "label": "Voir la cote chez notre partenaire",
+  "note": "18+ · Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09-74-75-13-13 (appel non surtaxé)."
+ },
+ "days": []
+}

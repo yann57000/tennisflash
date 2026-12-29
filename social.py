@@ -27,7 +27,7 @@ SITE = CFG["site"]
 PRE = "" if LANG == CFG["langs"][0] else LANG + "/"
 STATE = os.path.join(ROOT, "data", "social.json")
 FONTS = os.path.join(ROOT, "fonts")
-SLOTS = [("matin", 7.0, 10.5), ("midi", 12.0, 15.0), ("soir", 18.0, 22.0)]
+SLOTS = [("matin", 7.0, 10.5), ("midi", 12.0, 15.0), ("soir", 19.4, 22.5)]   # soir après la publication des pronos du lendemain (vers 19h40 Paris)
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️‍\U0001F1E6-\U0001F1FF]+")
 
 
@@ -525,7 +525,22 @@ def F_note(ctx):
             "link": f"joueurs/{sl}.html"}
 
 
-FORMATS = {"legende": F_legende, "duel": F_duel, "star": F_star, "savez_teams": F_savez_teams, "savez_legend": F_savez_legend,
+def F_pronos(ctx):
+    """Les 5 affiches du lendemain (data/pronos.json), publiées le soir même."""
+    P = load(os.path.join(ROOT, "data", "pronos.json"), {})
+    tomorrow = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1)).date().isoformat()
+    d = next((x for x in P.get("days", []) if x.get("day") == tomorrow and x.get("matches")), None)
+    if not d:
+        return None
+    last = lambda n: n.split()[-1]
+    rows = [(f"{last(m['a'])} – {last(m['b'])}", last(m.get("pick", ""))) for m in d["matches"][:6]]
+    return {"kind": "NOS PRONOS", "draw": "table", "head": SC.get("pronos_head", "Les 5 affiches de demain"), "rows": rows,
+            "q": SC.get("q_pronos", "Tu valides nos pronos ? Donne les tiens en commentaire 👇"),
+            "cap": "🔮 " + d["title"] + "\n\n" + "\n".join(f"• {m['a']} – {m['b']} : notre prono {m.get('pick', '')}" for m in d["matches"][:6]),
+            "link": f"pronostics/{d['slug']}.html"}
+
+
+FORMATS = {"pronos": F_pronos, "legende": F_legende, "duel": F_duel, "star": F_star, "savez_teams": F_savez_teams, "savez_legend": F_savez_legend,
            "quiz": F_quiz, "countdown": F_countdown, "une": F_une, "resultats": F_resultats, "prono": F_prono,
            "vainqueur": F_vainqueur, "semaine": F_semaine, "note": F_note,
            "rk_atp": F_classement("ATP"), "rk_wta": F_classement("WTA")}

@@ -852,6 +852,7 @@ def quals_pages(lang, urls, base_out):
 OFFLINE = False
 QDATA = {}
 MAIN_NEWS = []
+MONO = set()        # pages en une seule langue (pas d'équivalents hreflang dans le sitemap)
 EXT = None          # module propre au site (CFG["ext"]), ex. tour.py pour le tennis
 
 
@@ -860,6 +861,17 @@ def _load_ext():
     if CFG.get("ext"):
         sys.path.insert(0, ROOT)
         EXT = __import__(CFG["ext"])
+
+
+def _pronos_home(lang):
+    if not os.path.exists(os.path.join(ROOT, "pronos.py")):
+        return ""
+    try:
+        import pronos
+        return pronos.home(sys.modules[__name__], lang)
+    except Exception as ex:
+        print("   pronos (accueil) :", ex)
+        return ""
 
 
 def build(offline=False):
@@ -907,6 +919,7 @@ def build(offline=False):
                 + H.get("extra_html", "")
                 + (EXT.home(sys.modules[__name__], lang) if EXT else "")
                 + (EXT.buzz(sys.modules[__name__], news, lang) if hasattr(EXT, "buzz") else "")
+                + _pronos_home(lang)
                 + une_card(news, lang)
                 + f'<h2>{L["latest"]}</h2><p class="meta">{len(news)} {L["articles"]} · {L["updated"]} <span data-upd="{NOW.isoformat()}">{NOW.astimezone(tz()):%H:%M}</span></p>{tabs}'
                 + news_list(news, lang, 250) + f'<p class="meta" style="margin-top:14px">{L["src"]}</p>' + tabs_js())
@@ -935,9 +948,17 @@ def build(offline=False):
             ao.build(sys.modules[__name__], lang, urls, base_out, news)
         except Exception as ex:
             print("   Open d'Australie :", ex)
+        if os.path.exists(os.path.join(ROOT, "pronos.py")):
+            try:
+                import pronos
+                pronos.build(sys.modules[__name__], lang, urls, base_out, news)
+            except Exception as ex:
+                print("   pronos :", ex)
         with open(os.path.join(base_out, "search.json"), "w", encoding="utf-8") as f:
             json.dump({"p": sorted(SEARCH.get(lang, []), key=lambda x: x["r"]), "n": [{"t": n["t"], "u": n["u"], "s": n["s"]} for n in news[:400]]}, f, ensure_ascii=False, separators=(",", ":"))
     def alt_urls(u):
+        if u in MONO:
+            return ""
         rel = u[len(CFG["site"]):]
         for l in CFG["langs"][1:]:
             if rel.startswith(l + "/"):

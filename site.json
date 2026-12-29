@@ -274,6 +274,10 @@
     "label": "Direct"
    },
    {
+    "href": "pronostics.html",
+    "label": "Pronos"
+   },
+   {
     "href": "open-australie-2027.html",
     "label": "Open d'Australie"
    },
@@ -614,6 +618,7 @@
    },
    "soir": {
     "first": [
+     "pronos",
      "une"
     ],
     "rotate": [
