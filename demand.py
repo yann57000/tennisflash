@@ -133,7 +133,7 @@ DAY = dt.datetime(2027, 1, 20, 11, 0, tzinfo=ZoneInfo("Australia/Melbourne"))
 NIGHT = dt.datetime(2027, 1, 20, 19, 0, tzinfo=ZoneInfo("Australia/Melbourne"))
 
 
-def tv_page(E, tour, lang, urls, base_out):
+def tv_page(E, tour, lang, urls, base_out, extra=""):
     x, i = V.get(lang, V["en"]), {"fr": 1, "en": 2, "es": 3}.get(lang, 2)
 
     def hm(t, z):
@@ -150,8 +150,8 @@ def tv_page(E, tour, lang, urls, base_out):
     js = ("<script>(function(){var G=" + json.dumps(lang) + ",Y=" + _dump(x["yest"]) + ";document.querySelectorAll('[data-t]').forEach(function(e){var d=new Date(e.dataset.t);e.textContent=d.toLocaleTimeString(G,{hour:'2-digit',minute:'2-digit'})+(d.getDate()<20?' ('+Y+')':'')});"
           "document.getElementById('you').hidden=false})()</script>")
     iso = lambda t: t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    body = (tour.CSS + f'<section class="hero"><h1>{E.e(x["h1"])}</h1><p>{E.e(x["sub"])}</p></section>'
-            f'<div id="you" hidden><h2>{x["you"]}</h2><table class="st"><tr><td>{x["day"]}</td><td class="n"><b data-t="{iso(DAY)}"></b></td></tr><tr><td>{x["night"]}</td><td class="n"><b data-t="{iso(NIGHT)}"></b></td></tr></table></div>'
+    body = (tour.CSS + f'<section class="hero"><h1>{E.e(x["h1"])}</h1><p>{E.e(x["sub"])}</p></section>' +
+            extra + f'<div id="you" hidden><h2>{x["you"]}</h2><table class="st"><tr><td>{x["day"]}</td><td class="n"><b data-t="{iso(DAY)}"></b></td></tr><tr><td>{x["night"]}</td><td class="n"><b data-t="{iso(NIGHT)}"></b></td></tr></table></div>'
             f'<h2>{x["where"]}</h2><table class="st"><tr><th>{x["c"]}</th><th>{x["ch"]}</th></tr>{ch}</table><p class="meta">{E.e(x["note"])}</p>'
             f'<h2>{x["hours"]}</h2><table class="st"><tr><th>{x["city"]}</th><th>{x["day"]}</th><th>{x["night"]}</th></tr>{ci}</table>{f"<p class=meta>{x["hnote"]}</p>" if "*" in ci else ""}'
             f'<h2>{x["fin"]}</h2><p><b>{E.e(x["fw"])}</b><br><b>{E.e(x["fm"])}</b><br>{E.e(x["ft"])}</p>'

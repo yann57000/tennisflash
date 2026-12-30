@@ -507,7 +507,13 @@ def pages(E, lang, urls, base_out, news=()):
     import sys
     me = sys.modules[__name__]
     demand.live_page(E, me, lang, urls, base_out, _events(Q, (E.NOW.year, E.NOW.year + 1)))
-    demand.tv_page(E, me, lang, urls, base_out)
+    try:                                           # « Où regarder » pour chaque tournoi (watch.py)
+        import watch
+        tvlist = watch.pages(E, me, lang, urls, base_out, _events(Q, (E.NOW.year, E.NOW.year + 1)))
+    except Exception as ex:
+        print("   watch :", repr(ex)[:200])
+        tvlist = ""
+    demand.tv_page(E, me, lang, urls, base_out, tvlist)
     L = TX.get(lang, TX["en"])
     today = E.NOW.date()
     site, pre, name = E.CFG["site"], E.lang_prefix(lang), E.CFG["name"]
@@ -982,6 +988,11 @@ def event_pages(E, lang, urls, base_out, news, Q):
         live = _d(ev["d"]) <= today <= _d(ev["e"]) and not ev.get("w")
         body = (CSS + ECSS + f'<section class="hero"><h1>{_e(n)} {ev["y"]}</h1><p>{_dates(ev, L)} · {_e(ev["l"].split(",")[0])} · {_e(_surf(ev["s"], L))}{"" if cup else " · " + _e(_cat(ev["k"], L))}</p></section>'
                 + (f'<p class="meta"><span class="live">● {L["now"]}</span></p>' if live else "") + LEAD.format(_e(lead_event(ev, o, n, L, lang))))
+        try:
+            import watch, sys
+            body += watch.link(E, sys.modules[__name__], lang, ev)
+        except Exception as ex:
+            print("   watch (page tournoi) :", repr(ex)[:200])
         try:                                           # « Qui va gagner ? » quand le tableau complet est connu (chances.py)
             import chances
             body += chances.card(E, lang, draws.key(ev, slug), "../")
