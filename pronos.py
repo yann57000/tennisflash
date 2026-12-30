@@ -16,12 +16,31 @@ HUB = "pronostics.html"
 DIR = "pronostics"
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-CSS = """<style>.pm{background:#fff;border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 2px #0000000d}
-.pmh{font:700 12px Inter;text-transform:uppercase;letter-spacing:.05em;color:#5b6472}.pmv{font:800 20px/1.25 'Inter Tight',Inter,sans-serif;margin:6px 0}
-.pmv i{font-style:normal;color:#5b6472;font-weight:600;font-size:15px;margin:0 6px}.pm p{margin:6px 0}
-.pmp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.pmp b{background:#123d2a;color:#d7f64a;border-radius:99px;padding:5px 12px;font-size:14px}
-.pmp span{font-size:13px;color:#5b6472}.ok{background:#e6f4ea;color:#1e6b34}.ko{background:#fde8e8;color:#a3201b}.vd{background:#eef0f3;color:#5b6472}
-.res{font:700 12px Inter;border-radius:99px;padding:4px 10px}.aff{display:block;margin-top:10px;font-size:13px}.aff a{font-weight:700}.aff small{display:block;color:#5b6472;margin-top:2px}
+CSS = """<style>
+.pm{background:#fff;border-radius:18px;margin:14px 0;box-shadow:0 2px 10px #0f2a1c14;overflow:hidden;border:1px solid #e7ebe8}
+.pmh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 16px 0;font:600 12px Inter;color:#5b6472}
+.tb{font:800 11px Inter;letter-spacing:.06em;color:#fff;border-radius:6px;padding:3px 7px}.tb.atp{background:#1d4ed8}.tb.wta{background:#9d2a8c}
+.pmh .ev{font-weight:700;color:#151a22}.pmh .tm{margin-left:auto;background:#f1f4f2;color:#151a22;border-radius:99px;padding:3px 10px;font-weight:700;white-space:nowrap}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px;padding:12px 16px 4px}
+.pl{border-radius:14px;padding:12px 10px;text-align:center;font:800 17px/1.2 'Inter Tight',Inter,sans-serif;color:#7a828e;background:#f5f6f8;border:2px solid transparent;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.pl.win{color:#123d2a;background:#eef9d0;border-color:#9fcf2a}
+.pl small{font:800 10px Inter;letter-spacing:.08em;text-transform:uppercase;color:#1f6b3f}
+.vs{align-self:center;font:800 12px Inter;color:#9aa1ab;text-transform:uppercase}
+.pm .an{margin:0;padding:8px 16px 4px;font-size:15px;line-height:1.55;color:#2b313b}
+.verdict{margin:10px 12px 12px;background:linear-gradient(135deg,#123d2a,#1f6b3f);color:#fff;border-radius:14px;padding:12px 14px}
+.verdict .lb{font:800 11px Inter;letter-spacing:.1em;text-transform:uppercase;color:#d7f64a}
+.verdict .nm{font:800 22px/1.15 'Inter Tight',Inter,sans-serif;margin:3px 0 8px}
+.gauge{display:flex;align-items:center;gap:10px;font:700 13px Inter}.gauge span{flex:1;height:8px;background:#ffffff33;border-radius:99px;overflow:hidden}
+.gauge i{display:block;height:100%;background:#d7f64a;border-radius:99px}
+.res{display:inline-block;margin-top:10px;font:700 13px Inter;border-radius:99px;padding:5px 12px}
+.ok{background:#e6f4ea;color:#1e6b34}.ko{background:#fde8e8;color:#a3201b}.vd{background:#eef0f3;color:#5b6472}
+.aff{display:block;padding:0 16px 14px;font-size:13px}.aff a{font-weight:700}.aff small{display:block;color:#5b6472;margin-top:2px}
+.recap{background:#fff;border-radius:18px;margin:14px 0;padding:14px 16px;box-shadow:0 2px 10px #0f2a1c14;border:1px solid #e7ebe8}
+.recap h2{margin:0 0 8px;font:800 18px 'Inter Tight',Inter,sans-serif}
+.recap a{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #eef0f3;text-decoration:none;color:#151a22;font-size:14px}
+.recap a:first-of-type{border-top:0}.recap .m{flex:1;min-width:0}.recap .m small{display:block;color:#5b6472;font-size:12px}
+.recap .p{background:#123d2a;color:#d7f64a;border-radius:99px;padding:4px 10px;font:800 13px Inter;white-space:nowrap}
+.recap .c{font:700 12px Inter;color:#5b6472;width:34px;text-align:right}
 .bil{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bil div{background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 1px 2px #0000000d}
 .bil b{display:block;font:800 22px 'Inter Tight',Inter,sans-serif;color:#1f6b3f}.bil span{font-size:12px;color:#5b6472}
 .pnote{font-size:13px;color:#5b6472;margin-top:16px}</style>"""
@@ -56,32 +75,57 @@ def bilan(days):
     return ok, tot
 
 
-def match_html(E, m, aff):
+def short(n):
+    return n.split()[-1]
+
+
+def match_html(E, m, aff, i=0):
     e = E.e
-    head = " · ".join(x for x in (m.get("tour"), m.get("event"), m.get("round"), m.get("time")) if x)
+    tour = (m.get("tour") or "").upper()
+    head = (f'<span class="tb {tour.lower()}">{e(tour)}</span>' if tour else "") + \
+           f'<span class="ev">{e(m.get("event", ""))}</span>' + (f'<span>{e(m["round"])}</span>' if m.get("round") else "") + \
+           (f'<span class="tm">🕒 {e(m["time"])}</span>' if m.get("time") else "")
+    pick = m.get("pick", "")
+
+    def pl(n):
+        w = n == pick
+        return f'<div class="pl{" win" if w else ""}">{"<small>✓ Notre choix</small>" if w else ""}{e(n)}</div>'
     res = ""
     if m.get("res") in ("a", "b"):
         win = m["a"] if m["res"] == "a" else m["b"]
-        good = win == m.get("pick")
+        good = win == pick
         res = f'<span class="res {"ok" if good else "ko"}">{"✅ Prono gagnant" if good else "❌ Raté"} · {e(win)} {e(m.get("final", ""))}</span>'
     elif m.get("res") == "void":
         res = '<span class="res vd">Match non joué</span>'
+    conf = int(m["conf"]) if m.get("conf") else 0
+    gauge = f'<div class="gauge"><span><i style="width:{conf}%"></i></span>Confiance {conf} %</div>' if conf else ""
     link = ""
     if aff.get("url"):
         link = (f'<span class="aff"><a href="{e(aff["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(aff.get("label") or "Voir la cote chez notre partenaire")} →</a>'
                 f'<small>{e(aff.get("note", ""))}</small></span>')
-    return (f'<div class="pm"><div class="pmh">{e(head)}</div><div class="pmv">{e(m["a"])}<i>vs</i>{e(m["b"])}</div>'
-            f'<p>{md(E, m.get("text", ""))}</p><div class="pmp"><b>Notre prono : {e(m.get("pick", ""))}</b>'
-            f'{f"<span>Confiance {int(m["conf"])} %</span>" if m.get("conf") else ""}{res}</div>{link}</div>')
+    return (f'<div class="pm" id="m{i + 1}"><div class="pmh">{head}</div>'
+            f'<div class="duel">{pl(m["a"])}<div class="vs">vs</div>{pl(m["b"])}</div>'
+            f'<p class="an">{md(E, m.get("text", ""))}</p>'
+            f'<div class="verdict"><div class="lb">🎾 Notre prono</div><div class="nm">{e(pick)}</div>{gauge}{res}</div>{link}</div>')
+
+
+def recap(E, d):
+    e = E.e
+    rows = "".join(
+        f'<a href="#m{i + 1}"><span class="m">{e(short(m["a"]))} – {e(short(m["b"]))}<small>{e(m.get("tour", ""))} · {e(m.get("event", ""))} · {e(m.get("time", ""))}</small></span>'
+        f'<span class="p">{e(short(m.get("pick", "")))}</span><span class="c">{int(m["conf"]) if m.get("conf") else ""}%</span></a>'
+        for i, m in enumerate(d.get("matches", [])))
+    return f'<div class="recap"><h2>⚡ Nos pronos en un coup d\'œil</h2>{rows}</div>'
 
 
 def day_body(E, d, aff, up=""):
     e = E.e
     ed = "".join(f"<p>{md(E, p)}</p>" for p in d.get("edito", []))
-    ms = "".join(match_html(E, m, aff) for m in d.get("matches", []))
+    n = len(d.get("matches", []))
+    ms = "".join(match_html(E, m, aff, i) for i, m in enumerate(d.get("matches", [])))
     deb = f'<h2>À vous de juger</h2><p>{md(E, d["debate"])}</p>' if d.get("debate") else ""
     src = ("<h2>Sources</h2><ul>" + "".join(f"<li>{e(s)}</li>" for s in d["sources"]) + "</ul>") if d.get("sources") else ""
-    return (f'<article class="art"><p><b>{e(d.get("chapo", ""))}</b></p>{ed}<h2>Nos 5 affiches</h2></article>{ms}'
+    return (recap(E, d) + f'<article class="art"><p><b>{e(d.get("chapo", ""))}</b></p>{ed}<h2>Nos {n} affiches</h2></article>{ms}'
             f'<article class="art">{deb}{src}<p class="pnote">{NOTE} <a href="{up}{HUB}">Tous nos pronos et notre bilan →</a></p></article>')
 
 
@@ -121,7 +165,7 @@ def build(E, lang, urls, base_out, news):
     if days:
         d = days[0]
         last = (f'<h2>Les pronos du {e(day_label(d["day"]))}</h2><p><a href="{DIR}/{d["slug"]}.html"><b>{e(d["title"])}</b></a></p>'
-                + "".join(match_html(E, m, aff) for m in d["matches"]))
+                + recap(E, d) + "".join(match_html(E, m, aff, i) for i, m in enumerate(d["matches"])))
         arch = "".join(f'<li><a href="{DIR}/{x["slug"]}.html">{e(day_label(x["day"]).capitalize())} : {e(x["title"])}</a></li>' for x in days[1:60])
         arch = f"<h2>Les pronos précédents</h2><ul>{arch}</ul>" if arch else ""
     else:
