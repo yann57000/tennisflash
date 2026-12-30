@@ -540,7 +540,16 @@ def F_pronos(ctx):
             "link": f"pronostics/{d['slug']}.html"}
 
 
-FORMATS = {"pronos": F_pronos, "legende": F_legende, "duel": F_duel, "star": F_star, "savez_teams": F_savez_teams, "savez_legend": F_savez_legend,
+def F_special(ctx):
+    """Post ponctuel (data/special_post.json) : publié une seule fois, le jour indiqué, au premier créneau disponible."""
+    sp = load(os.path.join(ROOT, "data", "special_post.json"), {})
+    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    if not sp.get("post") or sp.get("day") != today or load(STATE, {}).get("special") == sp.get("id"):
+        return None
+    return dict(sp["post"])
+
+
+FORMATS = {"special": F_special, "pronos": F_pronos, "legende": F_legende, "duel": F_duel, "star": F_star, "savez_teams": F_savez_teams, "savez_legend": F_savez_legend,
            "quiz": F_quiz, "countdown": F_countdown, "une": F_une, "resultats": F_resultats, "prono": F_prono,
            "vainqueur": F_vainqueur, "semaine": F_semaine, "note": F_note,
            "rk_atp": F_classement("ATP"), "rk_wta": F_classement("WTA")}
@@ -561,6 +570,7 @@ def plan(slot, now):
     wd = P.get("weekday", {}).get(str(now.weekday()))
     if wd:
         order.insert(0, wd)
+    order.insert(0, "special")
     rot = P.get("rotate", [])
     if rot:
         i = now.date().toordinal() % len(rot)
@@ -627,6 +637,8 @@ def prepare(E=None, news=None, force=False):
     fb = f"{post['cap']}\n\n{post['q']}\n\n👉 {url}"
     ig = f"{post['cap']}\n\n{post['q']}\n\n👉 {SC.get('ig_link', 'Lien en bio')}\n\n{tags}"
     p = {"slot": sl[0], "day": day, "fmt": post["fmt"], "image": f"social/{img}", "fb": fb, "ig": ig}
+    if post["fmt"] == "special":
+        p["special"] = load(os.path.join(ROOT, "data", "special_post.json"), {}).get("id")
     if make_reel(path, path[:-4] + ".mp4"):
         p["video"] = p["image"][:-4] + ".mp4"
     json.dump(p, open(os.path.join(out, "pending.json"), "w", encoding="utf-8"), ensure_ascii=False)
@@ -699,6 +711,8 @@ def publish():
             print("::warning::instagram :", getattr(ex, "read", lambda: b"")().decode()[:300] or ex)
     if ok:
         st[p["slot"]] = p["day"]
+        if p.get("special"):
+            st["special"] = p["special"]
         os.makedirs(os.path.dirname(STATE), exist_ok=True)
         json.dump(st, open(STATE, "w", encoding="utf-8"), indent=0)
     return ok

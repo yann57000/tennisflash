@@ -1,0 +1,14 @@
+{
+ "_aide": "Post ponctuel sur les réseaux : publié une seule fois le jour 'day' (UTC), au premier créneau disponible. Changer 'id' pour un nouveau post.",
+ "id": "six-kings-slam-finale-2026",
+ "day": "2026-12-30",
+ "post": {
+  "kind": "FINALE CE SOIR",
+  "draw": "duel",
+  "a": {"name": "Novak Djokovic", "sub": "Serbie", "lines": ["24 titres du Grand Chelem", "A battu Zverev 6-3 6-4 en demie"]},
+  "b": {"name": "Lorenzo Musetti", "sub": "Italie", "lines": ["A sorti Alcaraz 6-4 7-5 en demie", "Pas une balle de break concédée"]},
+  "q": "Qui remporte la finale ? Commente 1 ou 2 👇",
+  "cap": "🏆 Finale du Six Kings Slam ce soir à Riyad (pas avant 19h, heure de Paris) : Novak Djokovic face à Lorenzo Musetti !\n\n1️⃣ Djokovic, tombeur de Zverev (6-3 6-4)\n2️⃣ Musetti, qui a fait chuter Alcaraz (6-4 7-5) et rêve de revanche",
+  "link": ""
+ }
+}
