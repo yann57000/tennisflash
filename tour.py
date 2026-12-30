@@ -982,6 +982,11 @@ def event_pages(E, lang, urls, base_out, news, Q):
         live = _d(ev["d"]) <= today <= _d(ev["e"]) and not ev.get("w")
         body = (CSS + ECSS + f'<section class="hero"><h1>{_e(n)} {ev["y"]}</h1><p>{_dates(ev, L)} · {_e(ev["l"].split(",")[0])} · {_e(_surf(ev["s"], L))}{"" if cup else " · " + _e(_cat(ev["k"], L))}</p></section>'
                 + (f'<p class="meta"><span class="live">● {L["now"]}</span></p>' if live else "") + LEAD.format(_e(lead_event(ev, o, n, L, lang))))
+        try:                                           # « Qui va gagner ? » quand le tableau complet est connu (chances.py)
+            import chances
+            body += chances.card(E, lang, draws.key(ev, slug), "../")
+        except Exception as ex:
+            print("   chances (page tournoi) :", repr(ex)[:200])
         if ev.get("w"):
             body += f'<div class="ev"><div class="wn">🏆 <b>{who({"n": ev["w"], "c": ev.get("wc")})}</b> <small>{L["bt"]} {_who(ev["f"], ev.get("fc"))} · {_e(ev.get("sc", ""))}</small></div></div>'
         else:
@@ -1115,7 +1120,9 @@ def buzz(E, news, lang, hours=24, need=3, top=4):
             shown += 1
             ttl = re.sub(r"^(ATP|WTA|ITF)\s*>\s*", "", n["t"])
             li += f'<li><a href="{_e(n["u"])}" target="_blank" rel="noopener"><b>{_e(lab)}</b><i>{BZ.get(lang, BZ["en"])[1].format(n=ns)}</i><span>{_e(ttl)}</span></a></li>'
-        return BCSS + f'<section class="buzz"><h2>🔥 {BZ.get(lang, BZ["en"])[0]}</h2><ol>{li}</ol></section>' if li else ""
+        more = {"fr": "📡 Le Buzz-o-mètre de la semaine ›", "en": "📡 This week's Buzz-o-meter ›", "es": "📡 El Buzzómetro de la semana ›", "it": "📡 Il Buzz-o-metro della settimana ›"}.get(lang, "")
+        more = f'<p style="margin:-8px 0 0;font-weight:700"><a href="buzz.html">{more}</a></p>' if more else ""
+        return BCSS + f'<section class="buzz"><h2>🔥 {BZ.get(lang, BZ["en"])[0]}</h2><ol>{li}</ol></section>{more}' if li else ""
     except Exception as ex:
         print("   buzz :", repr(ex)[:200])
         return ""

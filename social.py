@@ -724,6 +724,138 @@ def publish():
     return ok
 
 
+# ---------------------------------------------------------------- publications automatiques programmées (chances.py)
+def _live(url):
+    try:
+        with urllib.request.urlopen(url + "?t=" + str(int(time.time())), timeout=30) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+class Incertain(Exception):
+    """L'envoi final a échoué côté réponse : Instagram a peut-être publié quand même. Ne JAMAIS réessayer."""
+
+
+def _ig_send(ig, tok, c):
+    try:
+        return api(f"{ig}/media_publish", creation_id=c, access_token=tok).get("id")
+    except Exception as ex:
+        raise Incertain(getattr(ex, "read", lambda: b"")().decode()[:300] or str(ex)) from ex
+
+
+def _ig_publish(ig, tok, **params):
+    c = api(f"{ig}/media", access_token=tok, **params)["id"]
+    for _ in range(20):
+        if api_get(c, fields="status_code", access_token=tok).get("status_code") == "FINISHED":
+            break
+        time.sleep(3)
+    return _ig_send(ig, tok, c)
+
+
+def _err(ex):
+    return getattr(ex, "read", lambda: b"")().decode()[:300] or ex
+
+
+def publish_special():
+    """Carrousels, stories et reels programmés dans data/tennis_auto.json (Buzz-o-mètre du lundi, « Qui va gagner ? »).
+    Chaque entrée part une seule fois (trace dans data/social.json, clé « auto »), après « not_before », avant « expires »,
+    jamais la nuit (8 h – 22 h à Paris), et seulement quand la page et les images sont en ligne."""
+    tok, page, ig = (os.environ.get(k, "").strip() for k in ("FB_PAGE_TOKEN", "FB_PAGE_ID", "IG_USER_ID"))
+    if not tok or not page:
+        return
+    posts = load(os.path.join(ROOT, "data", "tennis_auto.json"), {}).get("posts", [])
+    if not posts:
+        return
+    hp = now_paris().hour + now_paris().minute / 60
+    if not 8 <= hp < 22:
+        return
+    st = load(STATE, {})
+    done = st.setdefault("auto", {})
+    now = dt.datetime.now(dt.timezone.utc)
+
+    def save():
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        json.dump(st, open(STATE, "w", encoding="utf-8"), indent=0, ensure_ascii=False)
+    for p in posts:
+        if p.get("done"):
+            continue
+        try:
+            if now < dt.datetime.fromisoformat(p["not_before"]) or (p.get("expires") and now > dt.datetime.fromisoformat(p["expires"])):
+                continue
+        except Exception:
+            continue
+        d = done.setdefault(p["id"], {})
+        if ("reel" in d) if p.get("reel") else ("ig" in d or not ig) and "fb" in d:
+            continue
+        if p.get("wait_url") and not _live(p["wait_url"]):
+            print("auto : page pas encore en ligne", p["id"])
+            continue
+        if p.get("carousel"):
+            imgs = [SITE + c["image"] for c in p["carousel"]]
+            if not all(_live(u) for u in imgs):
+                print("auto : carrousel pas encore en ligne", p["id"])
+                continue
+            if "fb" not in d:
+                try:
+                    r = api(f"{page}/photos", url=imgs[0], caption=p.get("fb") or p["ig"], access_token=tok)
+                    d["fb"] = r.get("post_id") or r.get("id")
+                    print("auto facebook :", d["fb"])
+                except Exception as ex:
+                    print("::warning::auto facebook :", _err(ex))
+            if ig and "ig" not in d:
+                try:
+                    kids = [api(f"{ig}/media", image_url=u, is_carousel_item="true", access_token=tok)["id"] for u in imgs]
+                    d["ig"] = _ig_publish(ig, tok, media_type="CAROUSEL", children=",".join(kids), caption=p["ig"])
+                    print("auto carrousel :", d["ig"])
+                except Incertain as ex:
+                    d["ig"] = "incertain"
+                    print("::warning::auto carrousel, envoi incertain, pas de nouvel essai :", ex)
+                except Exception as ex:
+                    print("::warning::auto carrousel :", _err(ex))
+            for key, mid in (("comment", d.get("ig") if d.get("ig") != "incertain" else None), ("fb_comment", d.get("fb"))):
+                if p.get("first_comment") and mid and key not in d:
+                    try:
+                        d[key] = api(f"{mid}/comments", message=p["first_comment"], access_token=tok).get("id")
+                    except Exception as ex:
+                        d[key] = "echec"
+                        print("::warning::auto commentaire :", key, _err(ex))
+            sto = SITE + p["story"] if p.get("story") else ""
+            if ig and sto and "story" not in d and _live(sto):
+                try:
+                    d["story"] = _ig_publish(ig, tok, image_url=sto, media_type="STORIES")
+                    print("auto story :", d["story"])
+                except Incertain as ex:
+                    d["story"] = "incertain"
+                    print("::warning::auto story, envoi incertain :", ex)
+                except Exception as ex:
+                    print("::warning::auto story :", _err(ex))
+            save()
+            continue
+        if p.get("reel") and ig and "reel" not in d:
+            vid = SITE + p["reel"]
+            if not _live(vid):
+                print("auto : vidéo pas encore en ligne", p["id"])
+                continue
+            try:
+                c = api(f"{ig}/media", media_type="REELS", video_url=vid, caption=p["ig"], share_to_feed="true", access_token=tok)["id"]
+                for _ in range(60):
+                    s_ = api_get(c, fields="status_code", access_token=tok).get("status_code")
+                    if s_ == "FINISHED":
+                        break
+                    if s_ == "ERROR":
+                        raise RuntimeError("reel refusé par Instagram")
+                    time.sleep(5)
+                d["reel"] = _ig_send(ig, tok, c)
+                print("auto reel :", d["reel"])
+            except Incertain as ex:
+                d["reel"] = "incertain"
+                print("::warning::auto reel, envoi incertain, pas de nouvel essai :", ex)
+            except Exception as ex:
+                print("::warning::auto reel :", _err(ex))
+            save()
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--demo":      # dessine tous les formats dans _site/social/demo/
         os.makedirs(os.path.join(ROOT, "_site", "social", "demo"), exist_ok=True)
@@ -751,4 +883,8 @@ if __name__ == "__main__":
             print(key, "ok", post["link"])
     else:
         publish()
+        try:
+            publish_special()
+        except Exception as ex:
+            print("::warning::auto :", ex)
     sys.exit(0)

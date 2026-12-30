@@ -874,6 +874,18 @@ def _pronos_home(lang):
         return ""
 
 
+def _chances(fn, *a):
+    """« Qui va gagner ? », surprises et Buzz-o-mètre (chances.py) : une erreur ne doit jamais casser le site"""
+    if not os.path.exists(os.path.join(ROOT, "chances.py")):
+        return ""
+    try:
+        import chances
+        return getattr(chances, fn)(sys.modules[__name__], *a) or ""
+    except Exception as ex:
+        print("   chances", fn, ":", repr(ex)[:300])
+        return ""
+
+
 def build(offline=False):
     if "it" in CFG["langs"]:
         import italian
@@ -919,6 +931,7 @@ def build(offline=False):
                 + H.get("extra_html", "")
                 + (EXT.home(sys.modules[__name__], lang) if EXT else "")
                 + (EXT.buzz(sys.modules[__name__], news, lang) if hasattr(EXT, "buzz") else "")
+                + _chances("home", lang)
                 + _pronos_home(lang)
                 + une_card(news, lang)
                 + f'<h2>{L["latest"]}</h2><p class="meta">{len(news)} {L["articles"]} · {L["updated"]} <span data-upd="{NOW.isoformat()}">{NOW.astimezone(tz()):%H:%M}</span></p>{tabs}'
@@ -943,6 +956,7 @@ def build(offline=False):
         team_pages(lang, urls, base_out, news)
         if EXT:
             EXT.pages(sys.modules[__name__], lang, urls, base_out, news)
+        _chances("pages", lang, urls, base_out, news)
         try:
             import ao
             ao.build(sys.modules[__name__], lang, urls, base_out, news)
@@ -979,6 +993,9 @@ def build(offline=False):
         seo.finish(OUT, CFG["site"], CFG["name"], DATA, NOW, CFG["langs"][0])
     except Exception as ex:
         print("   seo :", ex)
+    if CFG.get("social") and not offline:
+        _chances("auto", MAIN_NEWS)            # publications automatiques programmées (jamais au premier passage)
+    _chances("copy_cards")                     # visuels gardés dans data/ -> _site/social_special
     if CFG.get("social") and not offline:
         try:
             sys.path.insert(0, ROOT)

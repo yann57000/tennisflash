@@ -282,6 +282,10 @@
     "label": "Open d'Australie"
    },
    {
+    "href": "buzz.html",
+    "label": "Buzz-o-mètre"
+   },
+   {
     "href": "tennis-tv.html",
     "label": "Où regarder"
    },
@@ -330,6 +334,10 @@
    {
     "href": "open-australie-2027.html",
     "label": "Australian Open"
+   },
+   {
+    "href": "buzz.html",
+    "label": "Buzz-o-meter"
    },
    {
     "href": "tennis-tv.html",
@@ -382,6 +390,10 @@
     "label": "Abierto de Australia"
    },
    {
+    "href": "buzz.html",
+    "label": "Buzzómetro"
+   },
+   {
     "href": "tennis-tv.html",
     "label": "Dónde ver"
    },
@@ -430,6 +442,10 @@
    {
     "href": "open-australie-2027.html",
     "label": "Australian Open"
+   },
+   {
+    "href": "buzz.html",
+    "label": "Buzz-o-metro"
    },
    {
     "href": "tennis-tv.html",

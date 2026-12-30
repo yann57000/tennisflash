@@ -102,12 +102,13 @@ def one_bracket(body, size):
             for n in (i, i + 1):
                 t = get(r, "team", n)
                 nm, code = person(t)
+                bye = nm.lower() == "bye"
                 if nm.lower() in ("bye", "tbd", "tba"):
                     nm = ""
                 sets = [score(get(r, "score", n, f"-{s}")) for s in range(1, 6)] if nm else []
                 while sets and not sets[-1]:
                     sets.pop()
-                side.append({"n": nm, "c": code, "s": re.sub(r"<[^>]+>|'{2,}|&nbsp;|\{\{[^{}]*\}\}", "", get(r, "seed", n)).strip()[:6], "g": sets, "w": int("'''" in t)})
+                side.append({"n": nm, "c": code, "s": re.sub(r"<[^>]+>|'{2,}|&nbsp;|\{\{[^{}]*\}\}", "", get(r, "seed", n)).strip()[:6], "g": sets, "w": int("'''" in t), **({"b": 1} if bye else {})})
             ms.append(side)
         rounds.append(ms)
     return rounds
@@ -115,16 +116,23 @@ def one_bracket(body, size):
 
 def parse_draw(w):
     """-> [[nombre de joueurs du tour, [match, …]], …] du premier tour à la finale"""
+    return parse_draw_full(w)[0]
+
+
+def parse_draw_full(w):
+    """-> (tours comme parse_draw, places du 1er tour dans l'ordre du tableau)
+    places : [{"n", "c", "s"} ou {"b": 1} (exempt) ou {"n": ""} (pas encore connu)], une par place, exempts compris :
+    c'est ce qui permet de rejouer tout le tableau (chances de titre)."""
     w = strip(w)
     found = [(m.start(), int(m.group(1))) for m in re.finditer(r"\{\{\s*(\d+)[ -]?TeamBracket", w)]
     if not found:
-        return []
+        return [], []
     q = re.search(r"\n==+\s*Qualif[^\n]*==", w[found[0][0]:])
     if q:
         found = [f for f in found if f[0] < found[0][0] + q.start()]
     br = [(s, one_bracket(template_at(w, i)[0], s)) for i, s in found if s in (2, 4, 8, 16, 32, 64, 128)]
     if not br:
-        return []
+        return [], []
     out = {}
     F, fin = br[0]
     rest = [b for b in br[1:] if b[0] == br[1][0]] if len(br) > 1 else []
@@ -138,6 +146,17 @@ def parse_draw(w):
         out[F // 2 ** r] = ms
     res = []
     order = sorted(out, reverse=True)
+    slots = []
+    if order and len(out[order[0]]) * 2 == order[0]:
+        nxt2 = out.get(order[1]) if len(order) > 1 else None
+        for i, m in enumerate(out[order[0]]):
+            q = nxt2[i // 2][i % 2] if nxt2 and len(nxt2) * 2 == len(out[order[0]]) else None
+            if not (m[0]["n"] or m[1]["n"]) and q and q["n"] and not any(q["n"] == x["n"] for x in m):
+                # modèle « -Byes » : l'exempt n'apparaît qu'au 2e tour
+                slots += [{"n": q["n"], "c": q["c"], "s": q["s"]}, {"b": 1}]
+                continue
+            for p in m:
+                slots.append({"b": 1} if p.get("b") else {"n": p["n"], "c": p["c"], "s": p["s"]})
     for k, size in enumerate(order):
         nxt = {p["n"] for m in out.get(order[k + 1], []) for p in m if p["n"]} if k + 1 < len(order) else set()
         ms = []
@@ -152,7 +171,7 @@ def parse_draw(w):
             ms.append(m)
         if ms:
             res.append([size, ms])
-    return res
+    return res, slots
 
 
 def section(w, tour):
@@ -200,6 +219,7 @@ def parse_entries(w, tour):
         pi = next((k for k, h in enumerate(head) if h.startswith("player")), None)
         si = next((k for k, h in enumerate(head) if h.startswith("seed")), None)
         ri = next((k for k, h in enumerate(head) if h.startswith("rank")), None)
+        ptk = next((k for k, h in enumerate(head) if h.startswith("points")), None)     # Grands Chelems : « Points before »
         if pi is None or si is None:
             continue
         for r in rows[1:]:
@@ -209,7 +229,11 @@ def parse_entries(w, tour):
             c = c or person(r[0])[1]
             num = lambda k: (re.findall(r"\d+", re.sub(r"\{\{\s*\w+\s*\|", "", r[k])) or [""])[0] if k is not None and k < len(r) else ""
             if n and num(si):
-                out["seeds"].append({"s": int(num(si)), "n": n, "c": c, "r": num(ri), "x": int(bool(re.search(r"<s>|<del>|\{\{s\|", r[pi])))})
+                sd = {"s": int(num(si)), "n": n, "c": c, "r": num(ri), "x": int(bool(re.search(r"<s>|<del>|\{\{s\|", r[pi])))}
+                pts = re.sub(r"[,.\s]", "", re.sub(r"<[^>]+>|\{\{[^{}]*\}\}|'{2,}", "", r[ptk])) if ptk is not None and ptk < len(r) else ""
+                if pts.isdigit() and 10 <= int(pts) <= 30000:
+                    sd["p"] = int(pts)
+                out["seeds"].append(sd)
         break
     cur, drop = None, False
     for ln in w.split("\n"):
@@ -341,9 +365,11 @@ def update(data_dir, evs, today, offline, slug, ua):
             names = [ev["ds"]] if ev.get("ds") else [ev["pg"] + (" – Men's singles" if ev["t"] == "ATP" else " – Women's singles"), ev["pg"] + " – Singles"]
             if ev["k"] != "United Cup":
                 for t in names:
-                    dr = parse_draw(get(t))
+                    dr, sl = parse_draw_full(get(t))
                     if dr:
                         o["draw"] = dr
+                        if sl:
+                            o["slots"] = sl
                         break
             print(f'   tournoi {k} : {len(o.get("seeds", []))} têtes de série, {len(o.get("teams", []))} équipes, tours {[(s, len(m)) for s, m in o.get("draw", [])]}')
         except Exception as ex:
