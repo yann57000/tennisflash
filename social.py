@@ -18,6 +18,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CFG = json.load(open(os.path.join(ROOT, "site.json"), encoding="utf-8"))
@@ -27,7 +28,12 @@ SITE = CFG["site"]
 PRE = "" if LANG == CFG["langs"][0] else LANG + "/"
 STATE = os.path.join(ROOT, "data", "social.json")
 FONTS = os.path.join(ROOT, "fonts")
-SLOTS = [("matin", 7.0, 10.5), ("midi", 12.0, 15.0), ("soir", 19.4, 22.5)]   # soir après la publication des pronos du lendemain (vers 19h40 Paris)
+PARIS = ZoneInfo("Europe/Paris")
+SLOTS = [("matin", 8.0, 11.5), ("midi", 13.0, 16.0), ("soir", 19.5, 23.0)]   # heures de Paris ; soir après la publication des pronos du lendemain (vers 19h40-20h)
+
+
+def now_paris():
+    return dt.datetime.now(PARIS)
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️‍\U0001F1E6-\U0001F1FF]+")
 
 
@@ -528,7 +534,7 @@ def F_note(ctx):
 def F_pronos(ctx):
     """Les 5 affiches du lendemain (data/pronos.json), publiées le soir même."""
     P = load(os.path.join(ROOT, "data", "pronos.json"), {})
-    tomorrow = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1)).date().isoformat()
+    tomorrow = (now_paris() + dt.timedelta(days=1)).date().isoformat()
     d = next((x for x in P.get("days", []) if x.get("day") == tomorrow and x.get("matches")), None)
     if not d:
         return None
@@ -541,9 +547,9 @@ def F_pronos(ctx):
 
 
 def F_special(ctx):
-    """Post ponctuel (data/special_post.json) : publié une seule fois, le jour indiqué, au premier créneau disponible."""
+    """Post ponctuel (data/special_post.json) : publié une seule fois, le jour indiqué (heure de Paris), au premier créneau disponible."""
     sp = load(os.path.join(ROOT, "data", "special_post.json"), {})
-    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    today = now_paris().date().isoformat()
     if not sp.get("post") or sp.get("day") != today or load(STATE, {}).get("special") == sp.get("id"):
         return None
     return dict(sp["post"])
@@ -581,7 +587,7 @@ def plan(slot, now):
 def prepare(E=None, news=None, force=False):
     if not SC:
         return None
-    now = dt.datetime.now(dt.timezone.utc)
+    now = now_paris()
     sl = current_slot(now)
     if force or os.environ.get("SOCIAL_FORCE"):
         sl = sl or SLOTS[1]
@@ -670,7 +676,7 @@ def publish():
         print("social : rien en attente")
         return False
     st = load(STATE, {})
-    if st.get(p["slot"]) == p["day"] or p["day"] != dt.datetime.now(dt.timezone.utc).date().isoformat():
+    if st.get(p["slot"]) == p["day"] or p["day"] != now_paris().date().isoformat():
         print("social : déjà publié ou périmé")
         return False
     img, ok = SITE + p["image"], False
