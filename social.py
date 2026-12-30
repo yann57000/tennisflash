@@ -532,7 +532,7 @@ def F_note(ctx):
 
 
 def F_pronos(ctx):
-    """Les 5 affiches du lendemain (data/pronos.json), publiées le soir même."""
+    """Les affiches du lendemain (data/pronos.json), publiées le soir même."""
     P = load(os.path.join(ROOT, "data", "pronos.json"), {})
     tomorrow = (now_paris() + dt.timedelta(days=1)).date().isoformat()
     d = next((x for x in P.get("days", []) if x.get("day") == tomorrow and x.get("matches")), None)
@@ -540,7 +540,7 @@ def F_pronos(ctx):
         return None
     last = lambda n: n.split()[-1]
     rows = [(f"{last(m['a'])} – {last(m['b'])}", last(m.get("pick", ""))) for m in d["matches"][:6]]
-    return {"kind": "NOS PRONOS", "draw": "table", "head": SC.get("pronos_head", "Les 5 affiches de demain"), "rows": rows,
+    return {"kind": "NOS PRONOS", "draw": "table", "head": SC.get("pronos_head", "Les {n} affiches de demain").replace("{n}", str(len(rows))), "rows": rows,
             "q": SC.get("q_pronos", "Tu valides nos pronos ? Donne les tiens en commentaire 👇"),
             "cap": "🔮 " + d["title"] + "\n\n" + "\n".join(f"• {m['a']} – {m['b']} : notre prono {m.get('pick', '')}" for m in d["matches"][:6]),
             "link": f"pronostics/{d['slug']}.html"}
