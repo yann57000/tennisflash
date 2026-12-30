@@ -28,7 +28,13 @@
      "b": "Belinda Bencic",
      "pick": "Maja Chwalińska",
      "conf": 56,
-     "text": "Le match qui ouvre la session du soir à Perth est aussi une première : les deux joueuses ne se sont jamais affrontées. Chwalińska a terminé 2026 en trombe, avec un titre à Wuhan où elle a notamment battu Iga Świątek en demi-finale, et elle pointe au 12e rang mondial. Bencic (20e) a connu une fin de saison plus heurtée en Asie, mais elle reste sur cinq victoires de rang en simple dans cette compétition et en avait été élue meilleure joueuse l'an passé. Nous donnons un léger avantage à la Polonaise, portée par sa dynamique, sans exclure un gros combat."
+     "text": "Le match qui ouvre la session du soir à Perth est aussi une première : les deux joueuses ne se sont jamais affrontées. Chwalińska a terminé 2026 en trombe, avec un titre à Wuhan où elle a notamment battu Iga Świątek en demi-finale, et elle pointe au 12e rang mondial. Bencic (20e) a connu une fin de saison plus heurtée en Asie, mais elle reste sur cinq victoires de rang en simple dans cette compétition et en avait été élue meilleure joueuse l'an passé. Nous donnons un léger avantage à la Polonaise, portée par sa dynamique, sans exclure un gros combat.",
+     "odds": {
+      "a": 2.3,
+      "b": 1.54,
+      "n": 6,
+      "at": "2026-12-30T19:19:46+00:00"
+     }
     },
     {
      "tour": "ATP",
@@ -39,7 +45,13 @@
      "b": "Jérôme Kym",
      "pick": "Hubert Hurkacz",
      "conf": 72,
-     "text": "Hurkacz a bouclé une saison 2026 en montagnes russes : sorti du top 100 en juin, il est remonté jusqu'au 30e rang grâce notamment à un titre en Challenger à Cancún, une finale à Chengdu et une victoire sur Novak Djokovic à Shanghai. Habitué de l'épreuve, il avait été décisif lors de la dernière finale face à la Suisse. Kym, autour de la 145e place, a pourtant montré qu'il savait frapper fort : il a sorti Ben Shelton à Bâle en octobre. Mais l'écart d'expérience et le service du Polonais devraient faire la différence."
+     "text": "Hurkacz a bouclé une saison 2026 en montagnes russes : sorti du top 100 en juin, il est remonté jusqu'au 30e rang grâce notamment à un titre en Challenger à Cancún, une finale à Chengdu et une victoire sur Novak Djokovic à Shanghai. Habitué de l'épreuve, il avait été décisif lors de la dernière finale face à la Suisse. Kym, autour de la 145e place, a pourtant montré qu'il savait frapper fort : il a sorti Ben Shelton à Bâle en octobre. Mais l'écart d'expérience et le service du Polonais devraient faire la différence.",
+     "odds": {
+      "a": 1.36,
+      "b": 2.86,
+      "n": 6,
+      "at": "2026-12-30T19:19:46+00:00"
+     }
     },
     {
      "tour": "WTA",
@@ -50,7 +62,13 @@
      "b": "Yulia Putintseva",
      "pick": "Yulia Putintseva",
      "conf": 54,
-     "text": "Le face-à-face est à égalité parfaite (4-4), mais la tendance est nette : Putintseva a remporté les quatre derniers duels, dont le plus récent à Adelaide en 2025. Vekić est mieux classée (39e contre 66e), mais sa fin de saison a été poussive, avec plusieurs défaites d'entrée en Asie. La Kazakhe, elle, a enchaîné les matchs en passant par les qualifications à Ningbo et Tokyo, et elle avait battu Belinda Bencic à l'US Open. Prono à contre-courant du classement : nous misons sur la ténacité de Putintseva."
+     "text": "Le face-à-face est à égalité parfaite (4-4), mais la tendance est nette : Putintseva a remporté les quatre derniers duels, dont le plus récent à Adelaide en 2025. Vekić est mieux classée (39e contre 66e), mais sa fin de saison a été poussive, avec plusieurs défaites d'entrée en Asie. La Kazakhe, elle, a enchaîné les matchs en passant par les qualifications à Ningbo et Tokyo, et elle avait battu Belinda Bencic à l'US Open. Prono à contre-courant du classement : nous misons sur la ténacité de Putintseva.",
+     "odds": {
+      "a": 2.02,
+      "b": 1.7,
+      "n": 6,
+      "at": "2026-12-30T19:19:46+00:00"
+     }
     },
     {
      "tour": "ATP",
@@ -61,7 +79,13 @@
      "b": "Alexander Shevchenko",
      "pick": "Dino Prižmić",
      "conf": 60,
-     "text": "Les deux hommes se sont déjà rendu coup pour coup au premier tour de l'US Open 2026 : Prižmić l'avait emporté en cinq sets, 7-5 dans la manche décisive. Le Croate, aux alentours de la 90e place, a vécu en 2026 sa meilleure saison, avec des victoires sur Djokovic à Rome et sur Shelton à Madrid. Shevchenko a fini l'année sur une bonne note en atteignant les quarts à Stockholm après être sorti des qualifications. Nous suivons la hiérarchie et le précédent new-yorkais."
+     "text": "Les deux hommes se sont déjà rendu coup pour coup au premier tour de l'US Open 2026 : Prižmić l'avait emporté en cinq sets, 7-5 dans la manche décisive. Le Croate, aux alentours de la 90e place, a vécu en 2026 sa meilleure saison, avec des victoires sur Djokovic à Rome et sur Shelton à Madrid. Shevchenko a fini l'année sur une bonne note en atteignant les quarts à Stockholm après être sorti des qualifications. Nous suivons la hiérarchie et le précédent new-yorkais.",
+     "odds": {
+      "a": 1.49,
+      "b": 2.41,
+      "n": 6,
+      "at": "2026-12-30T19:19:46+00:00"
+     }
     }
    ],
    "debate": "Maja Chwalińska peut-elle confirmer son statut de top 15 face à une Belinda Bencic qui adore la United Cup, ou la Suisse va-t-elle prendre sa revanche de la dernière finale ?",

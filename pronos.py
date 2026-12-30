@@ -32,6 +32,8 @@ CSS = """<style>
 .verdict .nm{font:800 22px/1.15 'Inter Tight',Inter,sans-serif;margin:3px 0 8px}
 .gauge{display:flex;align-items:center;gap:10px;font:700 13px Inter}.gauge span{flex:1;height:8px;background:#ffffff33;border-radius:99px;overflow:hidden}
 .gauge i{display:block;height:100%;background:#d7f64a;border-radius:99px}
+.odds{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.odds span{background:#ffffff1a;border-radius:10px;padding:5px 10px;font:600 13px Inter}.odds span.pk{background:#d7f64a;color:#123d2a;font-weight:800}
+.odds small{flex-basis:100%;font:500 11px Inter;color:#ffffffb3}.anj{font-size:12px;color:#5b6472;margin:6px 0 0}
 .res{display:inline-block;margin-top:10px;font:700 13px Inter;border-radius:99px;padding:5px 12px}
 .ok{background:#e6f4ea;color:#1e6b34}.ko{background:#fde8e8;color:#a3201b}.vd{background:#eef0f3;color:#5b6472}
 .aff{display:block;padding:0 16px 14px;font-size:13px}.aff a{font-weight:700}.aff small{display:block;color:#5b6472;margin-top:2px}
@@ -75,6 +77,25 @@ def bilan(days):
     return ok, tot
 
 
+def fr(x):
+    return f"{x:.2f}".replace(".", ",")
+
+
+def odds_html(E, m):
+    o = m.get("odds") or {}
+    if not (o.get("a") and o.get("b")):
+        return ""
+    e, pick = E.e, m.get("pick", "")
+    import datetime as dt
+    try:
+        t = dt.datetime.fromisoformat(o["at"]).astimezone(__import__("zoneinfo").ZoneInfo("Europe/Paris"))
+        when = f" · relevé le {t.day}/{t.month:02d} à {t.hour} h {t.minute:02d}"
+    except Exception:
+        when = ""
+    side = lambda k: f'<span class="{"pk" if m[k] == pick else ""}">{e(short(m[k]))} {fr(o[k])}</span>'
+    return f'<div class="odds">{side("a")}{side("b")}<small>Cote moyenne de {int(o.get("n", 0))} sites français agréés ANJ{when}</small></div>'
+
+
 def short(n):
     return n.split()[-1]
 
@@ -106,16 +127,26 @@ def match_html(E, m, aff, i=0):
     return (f'<div class="pm" id="m{i + 1}"><div class="pmh">{head}</div>'
             f'<div class="duel">{pl(m["a"])}<div class="vs">vs</div>{pl(m["b"])}</div>'
             f'<p class="an">{md(E, m.get("text", ""))}</p>'
-            f'<div class="verdict"><div class="lb">🎾 Notre prono</div><div class="nm">{e(pick)}</div>{gauge}{res}</div>{link}</div>')
+            f'<div class="verdict"><div class="lb">🎾 Notre prono</div><div class="nm">{e(pick)}</div>{gauge}{odds_html(E, m)}{res}</div>{link}</div>')
+
+
+def pk_odds(m):
+    o = m.get("odds") or {}
+    k = "a" if m.get("pick") == m.get("a") else "b"
+    return f" · {fr(o[k])}" if o.get(k) else ""
+
+
+ANJ = "Les cotes sont données à titre indicatif et évoluent jusqu'au match. Interdit aux moins de 18 ans. Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09-74-75-13-13 (appel non surtaxé)."
 
 
 def recap(E, d):
     e = E.e
     rows = "".join(
         f'<a href="#m{i + 1}"><span class="m">{e(short(m["a"]))} – {e(short(m["b"]))}<small>{e(m.get("tour", ""))} · {e(m.get("event", ""))} · {e(m.get("time", ""))}</small></span>'
-        f'<span class="p">{e(short(m.get("pick", "")))}</span><span class="c">{int(m["conf"]) if m.get("conf") else ""}%</span></a>'
+        f'<span class="p">{e(short(m.get("pick", "")))}{pk_odds(m)}</span><span class="c">{int(m["conf"]) if m.get("conf") else ""}%</span></a>'
         for i, m in enumerate(d.get("matches", [])))
-    return f'<div class="recap"><h2>⚡ Nos pronos en un coup d\'œil</h2>{rows}</div>'
+    anj = f'<p class="anj">{E.e(ANJ)}</p>' if any((m.get("odds") or {}).get("a") for m in d.get("matches", [])) else ""
+    return f'<div class="recap"><h2>⚡ Nos pronos en un coup d\'œil</h2>{rows}{anj}</div>'
 
 
 def day_body(E, d, aff, up=""):
