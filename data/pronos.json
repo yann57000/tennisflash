@@ -7,6 +7,87 @@
  },
  "days": [
   {
+   "slug": "pronos-tennis-samedi-2-janvier-2027",
+   "day": "2027-01-02",
+   "date": "2026-12-31T18:55:00+00:00",
+   "title": "Fils et Parry ouvrent le bal, Rune défie Cobolli : nos 5 pronos de la United Cup",
+   "seo_title": "Pronostics tennis du 2 janvier : Fils-Fery, Parry-Raducanu, Cobolli-Rune, Gauff-Putintseva (United Cup)",
+   "chapo": "Deuxième journée de la United Cup samedi, avec l'entrée en lice de l'équipe de France à Sydney face à la Grande-Bretagne. De Parry-Raducanu à Lehečka-Tsitsipas, voici nos cinq pronostics.",
+   "edito": [
+    "La United Cup monte en régime samedi avec quatre rencontres réparties entre Perth et Sydney, et c'est une journée à suivre de près pour les fans français : les Bleus entrent en lice à la Ken Rosewall Arena face à la **Grande-Bretagne**, dans un groupe D qui compte aussi l'Australie. Pour les suivre, il faudra veiller : la session démarre à 10h30 heure locale, soit 0h30 à Paris. Le reste de la journée offre de belles affiches, d'Italie-Danemark à Perth jusqu'à Gauff-Putintseva en milieu de matinée française.",
+    "Côté tricolore, **Arthur Fils** débarque en Australie avec un tout autre statut qu'il y a un an : 6e mondial, titré à Cincinnati et à Barcelone, qualifié pour son premier Masters. Il découvre Sydney et la compétition, face à un Arthur Fery qui a lui aussi changé de dimension en 2026. Avant lui, **Diane Parry** aura une mission délicate : affronter une Emma Raducanu qui n'a plus joué depuis la mi-juin à cause d'une fracture de fatigue au tibia, et dont personne ne sait vraiment où elle en est.",
+    "Notre position : la France a les moyens de mener 2-0 après les simples. Parry a déjà battu Raducanu cette année et doit profiter du manque de rythme de la Britannique, et Fils doit assumer son rang. Plus loin, nous surveillerons le retour de Holger Rune face à un Flavio Cobolli en panne de victoires : c'est le duel le plus indécis du jour."
+   ],
+   "matches": [
+    {
+     "tour": "WTA",
+     "event": "United Cup (Sydney)",
+     "round": "Phase de groupes · France-Grande-Bretagne",
+     "time": "00h30",
+     "a": "Diane Parry",
+     "b": "Emma Raducanu",
+     "pick": "Diane Parry",
+     "conf": 60,
+     "text": "Le face-à-face est à égalité (1-1) : Raducanu s'était imposée en Billie Jean King Cup en 2024 au super tie-break du troisième set, avant que Parry ne prenne sa revanche au 1er tour de Strasbourg en mai dernier, en deux manches. La Française pointe au 34e rang mondial ; la Britannique, retombée au 107e rang, n'a plus joué depuis sa finale perdue au Queen's le 14 juin, stoppée par une fracture de fatigue au tibia. Le talent de Raducanu reste intact, mais après six mois sans compétition, nous faisons confiance au rythme de Parry."
+    },
+    {
+     "tour": "ATP",
+     "event": "United Cup (Sydney)",
+     "round": "Phase de groupes · France-Grande-Bretagne",
+     "time": "après 00h30",
+     "a": "Arthur Fils",
+     "b": "Arthur Fery",
+     "pick": "Arthur Fils",
+     "conf": 74,
+     "text": "Duel inédit entre les deux Arthur. Fils aborde 2027 au 6e rang mondial, le meilleur classement de sa carrière, après une saison marquée par son premier Masters 1000 à Cincinnati, un titre à Barcelone et une première participation au Masters de fin d'année. Fery (34e) a vécu lui aussi une année charnière, avec une demi-finale à Wimbledon et une victoire sur Lorenzo Musetti cet automne, mais il a fini la saison sur plusieurs défaites nettes face aux cadors, notamment Zverev et Alcaraz. Sur dur, la puissance et l'expérience des grands rendez-vous de Fils devraient faire la différence."
+    },
+    {
+     "tour": "ATP",
+     "event": "United Cup (Perth)",
+     "round": "Phase de groupes · Italie-Danemark",
+     "time": "après 03h00",
+     "a": "Flavio Cobolli",
+     "b": "Holger Rune",
+     "pick": "Flavio Cobolli",
+     "conf": 55,
+     "text": "Sur le papier, c'est le 7e mondial contre un joueur classé au-delà de la 300e place. Mais Rune, ancien numéro 4, ne joue que depuis septembre après sa rupture du tendon d'Achille d'octobre 2025, et il a déjà montré de beaux restes en atteignant les quarts à Bâle, après avoir battu Hubert Hurkacz. Cobolli, lui, reste sur sept défaites consécutives depuis fin octobre, entre un abandon à Vienne, trois revers au Masters et des défaites en Coupe Davis face à Alcaraz et Lehečka. Le face-à-face est à 1-1. Nous suivons de justesse la hiérarchie, mais un succès du Danois ne nous surprendrait pas."
+    },
+    {
+     "tour": "WTA",
+     "event": "United Cup (Perth)",
+     "round": "Phase de groupes · États-Unis-Kazakhstan",
+     "time": "10h00",
+     "a": "Coco Gauff",
+     "b": "Yulia Putintseva",
+     "pick": "Coco Gauff",
+     "conf": 75,
+     "text": "Gauff, 4e mondiale, mène 3-1 dans leurs confrontations et sort d'un second semestre très solide, avec 24 victoires pour 5 défaites sur les six derniers mois. Putintseva (61e) est une adversaire coriace qui sait casser le rythme, mais sa fin de saison a été irrégulière, conclue par une défaite nette face à Elena Rybakina à Tokyo. La Kazakhe aura en outre joué la veille contre Donna Vekić. L'Américaine part logiquement favorite pour lancer son équipe."
+    },
+    {
+     "tour": "ATP",
+     "event": "United Cup (Sydney)",
+     "round": "Phase de groupes · Tchéquie-Grèce",
+     "time": "après 07h30",
+     "a": "Jiří Lehečka",
+     "b": "Stefanos Tsitsipas",
+     "pick": "Jiří Lehečka",
+     "conf": 58,
+     "text": "Tsitsipas mène 3-2 dans leurs duels, tous sur dur, et il a remporté le plus récent au 3e tour de l'US Open 2026 en quatre sets. Le Grec, aujourd'hui 36e mondial, a retrouvé le goût du titre l'été dernier à Gstaad. Lehečka (14e) est cependant mieux classé et a fini l'année en confiance, avec notamment une victoire sur Flavio Cobolli en demi-finale de la Coupe Davis. Sur une surface rapide, son service et son coup droit lui donnent un léger avantage selon nous."
+    }
+   ],
+   "debate": "Six mois après sa dernière apparition, Emma Raducanu peut-elle surprendre Diane Parry dès son retour, ou la France va-t-elle prendre une option dès les simples face à la Grande-Bretagne ?",
+   "sources": [
+    "United Cup : programme officiel du 2 janvier 2027",
+    "Tennis Majors : Raducanu met fin à sa pause à la United Cup, Shelton mène les États-Unis avec Gauff",
+    "ATP Tour : Arthur Fils avant la United Cup 2027",
+    "ATP Tour : Rune avant Stockholm, son retour après la blessure",
+    "ATP Tour : Italie-Tchéquie, demi-finale de la Coupe Davis 2026",
+    "Greek City Times : la Grèce face à la Tchéquie à Sydney",
+    "Stevegtennis : face-à-face Gauff-Putintseva, Cobolli-Rune, Fery-Fils",
+    "Stringtension et Tennismylife : face-à-face Parry-Raducanu et Lehečka-Tsitsipas"
+   ]
+  },
+  {
    "slug": "pronos-tennis-vendredi-1-janvier-2027",
    "day": "2027-01-01",
    "date": "2026-12-30T18:49:46+00:00",
