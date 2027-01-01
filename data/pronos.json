@@ -7,6 +7,88 @@
  },
  "days": [
   {
+   "slug": "pronos-tennis-dimanche-3-janvier-2027",
+   "day": "2027-01-03",
+   "date": "2027-01-01T19:03:10+00:00",
+   "title": "Raducanu dans l'arène de Gibson, Auger-Aliassime défie Cobolli : nos 5 pronos de la United Cup",
+   "seo_title": "Pronostics tennis du 3 janvier : Auger-Aliassime-Cobolli, Mboko-Cocciaretto, Gibson-Raducanu, Hijikata-Fery, Blockx-Etcheverry (United Cup)",
+   "chapo": "Dimanche, la United Cup enchaîne quatre rencontres entre Sydney et Perth, avec deux grands retours de blessure au programme : Emma Raducanu et Victoria Mboko. D'Alexander Blockx à Félix Auger-Aliassime, voici nos cinq pronostics.",
+   "edito": [
+    "Premier coup de tonnerre de la saison : vendredi à Perth, **Jérôme Kym**, classé au-delà de la 140e place, a dominé Hubert Hurkacz en trois sets, et la Suisse a pris sa revanche sur la Pologne (2-1) au bout du double mixte. La Croatie a, elle, battu le Kazakhstan sur le même score. Dimanche, le programme s'étoffe : Belgique-Argentine ouvre le bal à Sydney à 0h30 (heure de Paris), avant Allemagne-Suisse à Perth, puis deux sessions du soir australien à suivre au petit-déjeuner, **Australie-Grande-Bretagne** à 7h30 et **Canada-Italie** à 10h00. Les tableaux de Brisbane démarrent aussi ce dimanche, mais leur programme n'était pas publié au moment d'écrire ces lignes.",
+    "Le fil rouge de la journée, ce sont les retours. **Victoria Mboko**, opérée d'un ligament du genou après sa chute au Queen's en juin, dispute son premier match depuis sept mois. **Emma Raducanu**, elle, enchaîne : après sa rentrée face à Diane Parry dans la nuit de vendredi à samedi, elle retrouve une Talia Gibson devenue numéro 1 australienne, devant son public. Chez les hommes, Félix Auger-Aliassime, lui aussi absent depuis Shanghai, croise un Flavio Cobolli qui cherche à briser une série noire.",
+    "Notre position : dans ces duels de reprise, nous privilégions la fraîcheur physique et la confiance plutôt que le seul classement. C'est pour cela que nous suivons Gibson contre Raducanu et que nous prenons le risque d'Auger-Aliassime face à un Cobolli en panne depuis l'automne. Le match le plus ouvert ? Hijikata-Fery, où l'avantage du terrain et le face-à-face tirent dans deux sens opposés."
+   ],
+   "matches": [
+    {
+     "tour": "ATP",
+     "event": "United Cup (Sydney)",
+     "round": "Phase de groupes · Belgique-Argentine",
+     "time": "00h30",
+     "a": "Alexander Blockx",
+     "b": "Tomás Martín Etcheverry",
+     "pick": "Alexander Blockx",
+     "conf": 56,
+     "text": "Première confrontation entre deux joueurs presque à égalité au classement (28e contre 29e). Blockx a vécu une saison 2026 fulgurante, passé de la 117e place au top 30 avec une demi-finale au Masters de Madrid et un quart de finale à l'US Open, avant qu'une blessure n'écourte sa fin d'année après Shanghai. Etcheverry, titré à Rio et auteur de son meilleur US Open (8e de finale), a lui aussi terminé sur une note physique inquiétante, avec un forfait à Stockholm pour un problème au mollet. Sur dur, le jeu plus offensif du Belge nous paraît mieux armé."
+    },
+    {
+     "tour": "WTA",
+     "event": "United Cup (Sydney)",
+     "round": "Phase de groupes · Australie-Grande-Bretagne",
+     "time": "07h30",
+     "a": "Talia Gibson",
+     "b": "Emma Raducanu",
+     "pick": "Talia Gibson",
+     "conf": 62,
+     "text": "Les deux joueuses ne se sont jamais affrontées. Gibson a gagné cent places en 2026 pour finir 36e mondiale et numéro 1 australienne, avec un quart de finale à Indian Wells en sortant des qualifications, un 8e à Miami et une première finale en WTA 500 à Singapour. Raducanu, retombée au 107e rang, n'avait plus joué depuis sa finale du Queen's le 14 juin à cause d'une fracture de fatigue, et elle dit elle-même ne pas se fixer d'objectif de résultat. Deux matchs en deux jours après sept mois d'arrêt, face à une adversaire portée par son public : nous suivons l'Australienne."
+    },
+    {
+     "tour": "ATP",
+     "event": "United Cup (Sydney)",
+     "round": "Phase de groupes · Australie-Grande-Bretagne",
+     "time": "09h00",
+     "a": "Rinky Hijikata",
+     "b": "Arthur Fery",
+     "pick": "Arthur Fery",
+     "conf": 55,
+     "text": "Leur unique duel a tourné en faveur de Fery, en quart de finale du Challenger de Birmingham sur gazon en juin dernier. Le Britannique, installé autour de la 33e place, est nettement mieux classé que Hijikata (59e), qui a toutefois réalisé quelques coups d'éclat en 2026, comme sa victoire sur Jiří Lehečka au Queen's, et qui jouera devant son public. Fery aura déjà disputé un gros match la veille face à Arthur Fils. Nous le suivons de justesse, pour son classement et ce précédent, dans un match très ouvert."
+    },
+    {
+     "tour": "WTA",
+     "event": "United Cup (Perth)",
+     "round": "Phase de groupes · Canada-Italie",
+     "time": "10h00",
+     "a": "Victoria Mboko",
+     "b": "Elisabetta Cocciaretto",
+     "pick": "Victoria Mboko",
+     "conf": 58,
+     "text": "Première rencontre entre les deux joueuses. Mboko (21e), ex-top 10 et finaliste à Adelaide, Doha et Strasbourg en 2026, fait son retour après une déchirure d'un ligament du genou gauche subie au Queen's le 10 juin, suivie d'une opération ; elle assure que son genou est à 100 %. Cocciaretto, classée autour de la 70e place, a gagné Hobart en janvier dernier en sortant des qualifications et a battu Coco Gauff à Doha. L'Italienne aura le rythme d'un premier match contre Clara Tauson, mais la puissance de la Canadienne devrait peser si le physique suit."
+    },
+    {
+     "tour": "ATP",
+     "event": "United Cup (Perth)",
+     "round": "Phase de groupes · Canada-Italie",
+     "time": "après 10h00",
+     "a": "Félix Auger-Aliassime",
+     "b": "Flavio Cobolli",
+     "pick": "Félix Auger-Aliassime",
+     "conf": 52,
+     "text": "Cobolli a remporté leur dernier duel, en quart de finale de Roland-Garros 2026 en quatre sets, avant d'atteindre la finale. Mais l'Italien, 7e mondial, a fini l'année sur sept défaites de suite, dont trois au Masters et trois en Coupe Davis, et s'est depuis séparé de deux membres de son équipe. Auger-Aliassime (17e) a connu une saison en dents de scie, avec un quart à Wimbledon mais une blessure au genou à Shanghai qui l'a éloigné des courts. Sur une surface rapide, avec Ivan Ljubičić désormais à ses côtés, nous faisons le pari du Canadien, sans grande marge."
+    }
+   ],
+   "debate": "Après sept mois d'absence, Emma Raducanu peut-elle déjà rivaliser avec les joueuses du top 40 ?",
+   "sources": [
+    "ATP Tour : programme de la United Cup du 3 janvier",
+    "Tennis Majors : Victoria Mboko, un genou « à 100 % » avant son retour",
+    "Tennis Majors : Raducanu prudente après sept mois d'absence",
+    "ABC News : Talia Gibson termine 2026 numéro 1 australienne",
+    "TSN : la saison mouvementée de Félix Auger-Aliassime",
+    "Tennis365 : Cobolli se sépare de deux membres de son équipe après sept défaites",
+    "Last Word on Sports : le bilan 2026 d'Alexander Blockx et de Tomás Martín Etcheverry",
+    "LTA : Fery bat Hijikata en quart de finale à Birmingham",
+    "Tennis TourTalk : les résultats de la United Cup du 1er janvier"
+   ]
+  },
+  {
    "slug": "pronos-tennis-samedi-2-janvier-2027",
    "day": "2027-01-02",
    "date": "2026-12-31T18:55:00+00:00",
@@ -115,7 +197,9 @@
       "b": 1.54,
       "n": 6,
       "at": "2026-12-30T19:19:46+00:00"
-     }
+     },
+     "res": "a",
+     "final": "7-5 6-1"
     },
     {
      "tour": "ATP",
@@ -132,7 +216,9 @@
       "b": 2.86,
       "n": 6,
       "at": "2026-12-30T19:19:46+00:00"
-     }
+     },
+     "res": "b",
+     "final": "7-6(5) 1-6 6-4"
     },
     {
      "tour": "WTA",
@@ -149,7 +235,9 @@
       "b": 1.7,
       "n": 6,
       "at": "2026-12-30T19:19:46+00:00"
-     }
+     },
+     "res": "b",
+     "final": "7-5 6-3"
     },
     {
      "tour": "ATP",
@@ -166,7 +254,9 @@
       "b": 2.41,
       "n": 6,
       "at": "2026-12-30T19:19:46+00:00"
-     }
+     },
+     "res": "a",
+     "final": "4-6 6-3 6-4"
     }
    ],
    "debate": "Maja Chwalińska peut-elle confirmer son statut de top 15 face à une Belinda Bencic qui adore la United Cup, ou la Suisse va-t-elle prendre sa revanche de la dernière finale ?",
